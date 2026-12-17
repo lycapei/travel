@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Disney 2027" />
+  <meta name="theme-color" content="#0D1F4B" />
+  <title>新加坡 × 迪士尼探險號 2027</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230D1F4B'/%3E%3Ccircle cx='19' cy='24' r='9' fill='%23F4D586'/%3E%3Ccircle cx='45' cy='24' r='9' fill='%23F4D586'/%3E%3Ccircle cx='32' cy='38' r='14' fill='%23F4D586'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #E9E2D4;
+      --foreground: #162442;
+      --muted-foreground: #5A6A88;
+      --disney-navy: #0D1F4B;
+      --disney-royal: #1F4591;
+      --disney-gold: #F4D586;
+      --minnie-crimson: #C93852;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .mobile-shell {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+    }
+
+    @media (min-width: 640px) {
+      .mobile-shell {
+        min-height: calc(100vh - 3rem);
+        border-radius: 32px;
+        box-shadow: 0 24px 64px -16px rgba(13, 31, 75, 0.25);
+      }
+    }
+
+    .phone-canvas {
+      background:
+        radial-gradient(circle at 12% 4%, rgba(164, 198, 245, 0.45), transparent 36%),
+        radial-gradient(circle at 92% 16%, rgba(246, 206, 218, 0.44), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(245, 224, 174, 0.34), transparent 44%),
+        linear-gradient(180deg, #DDE8F8 0%, #F5EFE4 44%, #F8ECEB 100%);
+    }
+
+    .disney-navy-bar {
+      background: linear-gradient(135deg, #0D1F4B 0%, #193875 100%);
+      color: #FFFFFF;
+    }
+
+    .disney-castle-hero {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(84, 146, 242, 0.34), transparent 58%),
+        radial-gradient(circle at 20% 22%, rgba(255, 212, 130, 0.16), transparent 40%),
+        radial-gradient(circle at 82% 24%, rgba(255, 160, 196, 0.16), transparent 40%),
+        linear-gradient(160deg, #07122D 0%, #112A63 50%, #193C82 82%, #0B193D 100%);
+      color: #FFFFFF;
+      box-shadow: 0 20px 44px -14px rgba(7, 18, 45, 0.6);
+    }
+
+    .minnie-banner {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255, 224, 150, 0.3), transparent 44%),
+        linear-gradient(135deg, #9C223B 0%, #C93852 56%, #DF5E74 100%);
+      color: #FFFFFF;
+      box-shadow: 0 14px 32px -12px rgba(156, 34, 59, 0.44);
+    }
+
+    .warm-card {
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid #E8DEC9;
+      box-shadow: 0 6px 18px -10px rgba(24, 42, 82, 0.12);
+    }
+
+    .soft-tint-box {
+      background: #F6F0E4;
+      border: 1px solid #EAE0CC;
+    }
+
+    .hero-glass {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(8px);
+    }
+
+    .gold-text { color: #F4D586; }
+    .gold-accent { color: #B47E19; }
+    .gold-bg { background: linear-gradient(90deg, #D9A73E, #F2CF78); }
+    .muted-ink { color: #5A6A88; }
+
+    .ticket-divider {
+      border-top: 1.5px dashed rgba(244, 213, 134, 0.42);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    .star-twinkle-delay { animation: twinkle 3.1s ease-in-out 0.9s infinite; }
+
+    @keyframes arcGlow {
+      0%, 100% { stroke-opacity: 0.7; }
+      50% { stroke-opacity: 1; }
+    }
+    .arc-pulse { animation: arcGlow 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] antialiased m-0 p-0 sm:py-6 sm:px-4">
+
+  <!-- Pure Mobile App Shell -->
+  <div class="mobile-shell phone-canvas sm:border sm:border-[#D8CEBC] overflow-hidden flex flex-col relative">
+
+    <!-- Rich Disney Nautical Top Bar -->
+    <header class="sticky top-0 z-20 disney-navy-bar px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(244, 213, 134, 0.16); border: 1px solid rgba(244, 213, 134, 0.45);">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#F4D586" aria-hidden="true">
+            <circle cx="6.2" cy="8.9" r="3.25" />
+            <circle cx="17.8" cy="8.9" r="3.25" />
+            <circle cx="12" cy="14.6" r="5.4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="hdr-title" class="text-sm font-semibold tracking-tight text-white truncate">新加坡 × 迪士尼探險號</h1>
+            <span class="gold-text text-xs">✦</span>
+          </div>
+          <p id="hdr-sub" class="text-xs text-white/75 truncate">2027/01/24 – 01/30 · 家族旅程</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="offline-pill" class="hidden px-2 py-1 rounded-full text-xs font-medium" style="background: rgba(244, 213, 134, 0.22); color: #F4D586;">離線</span>
+        <button id="hdr-share-btn" onclick="openSheet('share')" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-white transition-opacity hover:opacity-90" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+          <span>分享</span>
+        </button>
+        <button id="hdr-user-btn" onclick="openSheet('account')" class="hidden w-8 h-8 rounded-full overflow-hidden border border-[#F4D586]/60 bg-white/15 flex items-center justify-center text-xs font-bold text-white" title="帳號設定">
+          <span id="hdr-user-initial">U</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Mobile Content Area -->
+    <main class="flex-1 px-4 pt-3 pb-24 space-y-4 relative">
+
+      <!-- ==================== HERO CARD (Shared on Login & Home) ==================== -->
+      <div id="hero-wrapper">
+        <div id="fireworks-card" class="disney-castle-hero rounded-3xl p-4 pt-5 relative overflow-hidden cursor-pointer select-none" onclick="burstAtClick(event)">
+          <!-- Live Animated Fireworks Canvas -->
+          <canvas id="fireworks-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+          <!-- Top Controls Row -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 text-xs font-medium gold-text">
+              <span class="star-twinkle inline-block">✦</span>
+              <span id="cd-label">距離奇幻啟程</span>
+            </span>
+
+            <div class="inline-flex rounded-full p-0.5 text-xs" style="background: rgba(255,255,255,0.16);" onclick="event.stopPropagation()">
+              <button id="cd-btn-flight" onclick="setCountdownTarget('flight')" class="px-2.5 py-0.5 rounded-full font-semibold transition-colors" style="background: #F4D586; color: #0A1738;">
+                出發
+              </button>
+              <button id="cd-btn-cruise" onclick="setCountdownTarget('cruise')" class="px-2.5 py-0.5 rounded-full font-medium transition-colors text-white/85">
+                登船
+              </button>
+            </div>
+          </div>
+
+          <!-- Disney Cruise Ship + High Sweeping Golden Wishing Arc + Official Disney Adventure Logo -->
+          <div class="relative z-10 mt-1 flex flex-col items-center">
+            <svg class="w-72 h-40 overflow-visible" viewBox="0 0 300 158" aria-label="Disney Adventure Cruise Ship">
+              <defs>
+                <linearGradient id="shipDeckGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+                  <stop offset="55%" stop-color="#CFE2FF" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#8BB5F0" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="shipHullGrad" x1="0" y1="0" x2="1" y2="0.4">
+                  <stop offset="0%" stop-color="#132A5C"/>
+                  <stop offset="50%" stop-color="#1E4185"/>
+                  <stop offset="100%" stop-color="#0E204A"/>
+                </linearGradient>
+                <linearGradient id="funnelRedGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#EE3B56"/>
+                  <stop offset="100%" stop-color="#B81D38"/>
+                </linearGradient>
+                <linearGradient id="wishingArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FFE699" stop-opacity="0.08"/>
+                  <stop offset="48%" stop-color="#FFE49E" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+                </linearGradient>
+                <radialGradient id="shipBackGlow" cx="50%" cy="64%" r="50%">
+                  <stop offset="0%" stop-color="#89C2FF" stop-opacity="0.5"/>
+                  <stop offset="60%" stop-color="#3E74CE" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#0A1738" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="seaWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#89C2FF" stop-opacity="0"/>
+                  <stop offset="30%" stop-color="#9CD0FF" stop-opacity="0.55"/>
+                  <stop offset="55%" stop-color="#FFE79E" stop-opacity="0.72"/>
+                  <stop offset="80%" stop-color="#9CD0FF" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#89C2FF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <ellipse cx="150" cy="108" rx="124" ry="52" fill="url(#shipBackGlow)"/>
+              <path class="arc-pulse" d="M18,122 C64,4 208,-4 282,68" fill="none" stroke="url(#wishingArcGrad)" stroke-width="2.6" stroke-linecap="round"/>
+              <g transform="translate(282,68)" class="star-twinkle">
+                <circle cx="0" cy="0" r="8" fill="#FFE8A3" opacity="0.28"/>
+                <path d="M0,-9.5 L2.2,-2.2 L9.5,0 L2.2,2.2 L0,9.5 L-2.2,2.2 L-9.5,0 L-2.2,-2.2 Z" fill="#FFF9DE"/>
+              </g>
+              <g transform="translate(46,32)" class="star-twinkle-delay">
+                <path d="M0,-5 L1.3,-1.3 L5,0 L1.3,1.3 L0,5 L-1.3,1.3 L-5,0 L-1.3,-1.3 Z" fill="#FFE69E"/>
+              </g>
+              <g transform="translate(238,22)" class="star-twinkle">
+                <path d="M0,-4.5 L1.1,-1.1 L4.5,0 L1.1,1.1 L0,4.5 L-1.1,1.1 L-4.5,0 L-1.1,-1.1 Z" fill="#FFFFFF"/>
+              </g>
+
+              <g transform="translate(0, 26)">
+                <line x1="210" y1="62" x2="213" y2="41" stroke="#DCEBFF" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="206" y1="49" x2="218" y2="49" stroke="#DCEBFF" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="213" cy="40" r="2" fill="#FFE8A3"/>
+
+                <g>
+                  <path d="M98,64 L103,40 L122,40 L124,64 Z" fill="url(#funnelRedGrad)"/>
+                  <path d="M102.2,44 L103,39.5 L122,39.5 L122.4,44 Z" fill="#0F1F44"/>
+                  <line x1="102" y1="45.5" x2="122.6" y2="45.5" stroke="#F4D586" stroke-width="1.2"/>
+                  <circle cx="112.5" cy="54" r="3" fill="#F4D586"/>
+                  <circle cx="109.6" cy="50.8" r="1.5" fill="#F4D586"/>
+                  <circle cx="115.4" cy="50.8" r="1.5" fill="#F4D586"/>
+                </g>
+                <g>
+                  <path d="M148,64 L153,37 L173,37 L175,64 Z" fill="url(#funnelRedGrad)"/>
+                  <path d="M152,41.5 L153,36.5 L173,36.5 L173.4,41.5 Z" fill="#0F1F44"/>
+                  <line x1="151.8" y1="43" x2="173.6" y2="43" stroke="#F4D586" stroke-width="1.2"/>
+                  <circle cx="163" cy="52" r="3.2" fill="#F4D586"/>
+                  <circle cx="159.9" cy="48.6" r="1.6" fill="#F4D586"/>
+                  <circle cx="166.1" cy="48.6" r="1.6" fill="#F4D586"/>
+                </g>
+
+                <path d="M84,68 L206,68 L214,61 L184,61 L180,56 L124,56 L118,62 L88,62 Z" fill="url(#shipDeckGrad)"/>
+                <path d="M68,78 L224,78 L216,67 L78,67 Z" fill="url(#shipDeckGrad)"/>
+                <path d="M56,90 L240,90 L230,77 L64,77 Z" fill="url(#shipDeckGrad)"/>
+
+                <g fill="#FFE8A3" opacity="0.95">
+                  <rect x="194" y="62.5" width="12" height="2.4" rx="1.2"/>
+                  <rect x="86" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="97" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="108" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="119" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="130" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="141" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="152" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="163" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="174" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="185" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="196" y="70.5" width="6" height="2.4" rx="1"/>
+                  <rect x="74" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="86" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="98" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="110" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="122" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="134" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="146" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="158" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="170" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="182" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="194" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="206" y="81.5" width="7" height="2.8" rx="1.2"/>
+                  <rect x="218" y="81.5" width="7" height="2.8" rx="1.2"/>
+                </g>
+
+                <path d="M44,89 L264,89 C257,102 246,112 228,114 L64,114 C52,113 46,104 44,89 Z" fill="url(#shipHullGrad)" stroke="#7EAEEB" stroke-width="0.9" stroke-opacity="0.5"/>
+                <path d="M46,93.5 L260,93.5" stroke="#F4D586" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M236,97 C244,97 250,95 256,93.5" fill="none" stroke="#F4D586" stroke-width="1.2" stroke-linecap="round"/>
+                <g fill="#FFE8A3" opacity="0.88">
+                  <circle cx="72" cy="101" r="1.7"/><circle cx="84" cy="101" r="1.7"/>
+                  <circle cx="96" cy="101" r="1.7"/><circle cx="108" cy="101" r="1.7"/>
+                  <circle cx="120" cy="101" r="1.7"/><circle cx="132" cy="101" r="1.7"/>
+                  <circle cx="144" cy="101" r="1.7"/><circle cx="156" cy="101" r="1.7"/>
+                  <circle cx="168" cy="101" r="1.7"/><circle cx="180" cy="101" r="1.7"/>
+                  <circle cx="192" cy="101" r="1.7"/><circle cx="204" cy="101" r="1.7"/>
+                  <circle cx="216" cy="101" r="1.7"/>
+                </g>
+                <path d="M58,112.5 L234,112.5" stroke="#D93651" stroke-width="2.4" stroke-linecap="round"/>
+
+                <path d="M24,117 Q80,113 150,117 T276,117" fill="none" stroke="url(#seaWaveGrad)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M52,123 Q110,120 165,123 T252,123" fill="none" stroke="url(#seaWaveGrad)" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+                <path d="M90,128 Q150,126 210,128" fill="none" stroke="#FFE79E" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/>
+              </g>
+            </svg>
+
+            <!-- Official Disney Adventure Logo gently overlapping waterline & waves -->
+            <img alt="Disney Adventure Official Logo" class="relative z-10 w-56 -mt-7 mb-1.5" style="filter: drop-shadow(0 3px 8px rgba(7, 16, 40, 0.95)) drop-shadow(0 0 14px rgba(244, 213, 134, 0.28));" src="data:image/png;base64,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" />
+
+            <p id="cd-date-sub" class="text-xs text-white/85 mt-0.5 text-center">2027 年 1 月 24 日 08:25 · 桃園機場出發</p>
+          </div>
+
+          <!-- Live 4-Unit Countdown Grid -->
+          <div class="relative z-10 mt-3.5 grid grid-cols-4 gap-2 text-center">
+            <div class="hero-glass rounded-2xl py-2.5 px-1">
+              <div id="cd-days" class="text-2xl font-bold font-mono tabular-nums text-white leading-none">--</div>
+              <div class="text-xs gold-text mt-1 font-medium">DAYS</div>
+            </div>
+            <div class="hero-glass rounded-2xl py-2.5 px-1">
+              <div id="cd-hours" class="text-2xl font-bold font-mono tabular-nums text-white leading-none">--</div>
+              <div class="text-xs gold-text mt-1 font-medium">HRS</div>
+            </div>
+            <div class="hero-glass rounded-2xl py-2.5 px-1">
+              <div id="cd-mins" class="text-2xl font-bold font-mono tabular-nums text-white leading-none">--</div>
+              <div class="text-xs gold-text mt-1 font-medium">MIN</div>
+            </div>
+            <div class="hero-glass rounded-2xl py-2.5 px-1">
+              <div id="cd-secs" class="text-2xl font-bold font-mono tabular-nums text-white leading-none">--</div>
+              <div class="text-xs gold-text mt-1 font-medium">SEC</div>
+            </div>
+          </div>
+
+          <!-- Perforated Ticket Divider -->
+          <div class="relative z-10 my-3.5 ticket-divider"></div>
+
+          <!-- Route Strip -->
+          <div class="relative z-10 flex items-center justify-between text-xs">
+            <div class="text-center min-w-[44px]">
+              <div class="font-mono font-bold text-white">TPE</div>
+              <div class="text-white/70">桃園</div>
+            </div>
+            <div class="flex-1 flex items-center justify-center gap-1.5 px-2">
+              <span class="h-px flex-1 bg-white/30"></span>
+              <span class="gold-text">✈</span>
+              <span class="h-px flex-1 bg-white/30"></span>
+            </div>
+            <div class="text-center min-w-[44px]">
+              <div class="font-mono font-bold text-white">SIN</div>
+              <div class="text-white/70">新加坡</div>
+            </div>
+            <div class="flex-1 flex items-center justify-center gap-1.5 px-2">
+              <span class="h-px flex-1 bg-white/30"></span>
+              <span class="gold-text">⚓</span>
+              <span class="h-px flex-1 bg-white/30"></span>
+            </div>
+            <div class="text-center min-w-[44px]">
+              <div class="font-mono font-bold gold-text">SEA</div>
+              <div class="text-white/70">探險號</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AUTH / LOADING / ACCESS GATES ==================== -->
+      <section id="gate-loading" class="warm-card rounded-3xl p-6 text-center space-y-2">
+        <div class="text-sm font-bold text-[#162442]">正在連線奇幻旅程資料…</div>
+        <p class="text-xs muted-ink">驗證 Google 帳號與同行權限中</p>
+      </section>
+
+      <section id="gate-login" class="hidden warm-card rounded-3xl p-5 space-y-4">
+        <div class="space-y-1 text-center">
+          <div class="text-base font-bold text-[#162442]">✦ 家族專屬行程 & 記帳本</div>
+          <p class="text-xs muted-ink leading-relaxed">行程細節、訂位資料與共同記帳受加密權限保護，請使用受邀的 Google 帳號登入。</p>
+        </div>
+
+        <div id="inapp-browser-alert" class="hidden p-3 rounded-2xl text-xs space-y-1" style="background: #FEF3E2; border: 1px solid #F0CFA0; color: #8A4F0B;">
+          <div class="font-bold">偵測到 LINE / 內建瀏覽器</div>
+          <p>Google 安全政策會阻擋內建瀏覽器登入，請點右上或右下選單選擇「使用 Safari / Chrome 開啟」再登入喔！</p>
+        </div>
+
+        <button id="google-signin-btn" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2.5 shadow-md active:scale-[0.99] transition-transform" style="background: linear-gradient(135deg, #10234C, #24488A);">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#FFFFFF" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.48-1.71 4.34-5.27 4.34-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.2 14.69 3.3 12.17 3.3 7.21 3.3 3.2 7.31 3.2 12.27s4.01 8.97 8.97 8.97c5.18 0 8.61-3.64 8.61-8.77 0-.59-.07-1.04-.15-1.37z"/>
+          </svg>
+          <span>使用 Google 帳號登入</span>
+        </button>
+
+        <div id="signin-error-box" class="hidden p-3 rounded-2xl text-xs space-y-2" style="background: #FFF0F3; border: 1px solid #F2C4CE; color: #9C223B;"></div>
+      </section>
+
+      <section id="gate-denied" class="hidden warm-card rounded-3xl p-5 text-center space-y-3">
+        <div class="text-base font-bold text-[#9C223B]">此帳號尚未加入同行名單</div>
+        <p class="text-xs muted-ink leading-relaxed">
+          目前登入帳號：<span id="denied-email" class="font-mono font-semibold text-[#162442]"></span><br/>
+          請確認是否選錯 Google 帳號，或請主辦人將此 Gmail 加入家族白名單。
+        </p>
+        <div class="flex gap-2 pt-1">
+          <button onclick="handleSignOut()" class="flex-1 py-2.5 rounded-2xl text-xs font-bold text-white" style="background: #17336B;">
+            切換 Google 帳號
+          </button>
+          <button onclick="retryAccessCheck()" class="flex-1 py-2.5 rounded-2xl text-xs font-semibold soft-tint-box text-[#162442]">
+            重新檢查權限
+          </button>
+        </div>
+      </section>
+
+      <section id="gate-setup" class="hidden warm-card rounded-3xl p-5 space-y-3.5">
+        <div class="space-y-1">
+          <div class="text-base font-bold text-[#162442]">✦ 歡迎管理員！初始化旅程資料庫</div>
+          <p class="text-xs muted-ink leading-relaxed">
+            你的專屬 Firestore 資料庫已就緒且目前為空。請貼上剛剛為你準備的私密 <code>disney_seed_data.json</code>，一鍵匯入 6 位家人白名單、7 天行程、航班船艙資訊與機票船票花費：
+          </p>
+        </div>
+        <textarea id="seed-json-input" rows="6" placeholder='貼上私密 JSON 內容（以 {"trip": ...} 開頭）' class="w-full p-3 rounded-2xl soft-tint-box font-mono text-xs"></textarea>
+        <div id="seed-status" class="hidden text-xs font-medium"></div>
+        <div class="flex flex-col gap-2">
+          <button id="seed-import-btn" onclick="importSeedJson()" class="w-full py-2.5 rounded-2xl text-xs font-bold text-white" style="background: linear-gradient(135deg, #10234C, #24488A);">
+            ✦ 一鍵匯入受保護的 Firestore
+          </button>
+          <button onclick="initBlankTrip()" class="w-full py-2 rounded-2xl text-xs font-medium soft-tint-box muted-ink">
+            改用空白基本範本開始
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+      <div id="app-content" class="hidden space-y-4">
+
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section id="tab-home" class="tab-panel space-y-4">
+          <!-- Quick Two-Card Metrics -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="switchTab('expenses')" class="text-left rounded-2xl p-3.5 transition-transform active:scale-[0.98]" style="background: #FFF5F7; border: 1px solid #F2CFD7;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold" style="color: #9C223B;">累積花費</span>
+                <span class="text-xs" style="color: #C93852;">→</span>
+              </div>
+              <div id="home-total-twd" class="mt-1.5 text-base font-bold font-mono tabular-nums text-[#162442]">NT$ 0</div>
+              <div id="home-per-person" class="mt-0.5 text-xs muted-ink">人均 NT$ 0</div>
+            </button>
+
+            <button onclick="switchTab('info')" class="text-left rounded-2xl p-3.5 transition-transform active:scale-[0.98]" style="background: #FBF5E6; border: 1px solid #EAD8AC;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold gold-accent">行前清單</span>
+                <span class="text-xs gold-accent">→</span>
+              </div>
+              <div id="home-check-ratio" class="mt-1.5 text-base font-bold font-mono tabular-nums text-[#162442]">0 / 0 完成</div>
+              <div class="mt-2 w-full h-1.5 rounded-full overflow-hidden" style="background: #E9DCBE;">
+                <div id="home-check-bar" class="h-full rounded-full gold-bg transition-all" style="width: 0%;"></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Journey Chapters -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <h3 class="text-xs font-bold tracking-wide text-[#162442]">✦ 旅程三部曲</h3>
+              <button onclick="switchTab('itinerary')" class="text-xs font-medium" style="color: #1D438A;">看全部 7 天 →</button>
+            </div>
+            <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="jumpToDay(1)" class="shrink-0 w-40 text-left rounded-2xl warm-card p-3">
+                <span class="text-xs font-mono muted-ink">1/24 – 1/25</span>
+                <div class="mt-1 text-sm font-bold text-[#162442]">新加坡行前</div>
+                <div class="mt-0.5 text-xs muted-ink truncate">抵星 · 濱海灣初探</div>
+              </button>
+              <button onclick="jumpToDay(2)" class="shrink-0 w-44 text-left rounded-2xl p-3" style="background: linear-gradient(145deg, #132A5C, #214488); color: #FFFFFF; box-shadow: 0 8px 20px -8px rgba(19,42,92,0.42);">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono gold-text">✦ 1/25 – 1/28</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded-full" style="background: rgba(244,213,134,0.2); color: #F4D586;">主軸</span>
+                </div>
+                <div class="mt-1 text-sm font-bold text-white">迪士尼探險號</div>
+                <div class="mt-0.5 text-xs text-white/75 truncate">3 晚海上巡遊</div>
+              </button>
+              <button onclick="jumpToDay(5)" class="shrink-0 w-40 text-left rounded-2xl warm-card p-3">
+                <span class="text-xs font-mono muted-ink">1/28 – 1/30</span>
+                <div class="mt-1 text-sm font-bold text-[#162442]">市區暢玩返台</div>
+                <div class="mt-0.5 text-xs muted-ink truncate">星耀樟宜 · 返程</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Companions & Recent Expenses -->
+          <div class="warm-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-[#162442]">同行分組 & 最新記帳</h3>
+              <button onclick="openSheet('expense')" class="text-xs font-semibold px-3 py-1 rounded-full text-white" style="background: #17336B;">
+                + 記一筆
+              </button>
+            </div>
+            <div id="home-rooms-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="home-recent-exp" class="space-y-2 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: ITINERARY ==================== -->
+        <section id="tab-itinerary" class="tab-panel hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#162442]">每日行程</h2>
+              <p class="text-xs muted-ink">✦ 標記為迪士尼探險號海上日</p>
+            </div>
+            <button onclick="openSheet('itinerary')" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: #17336B;">
+              + 新增行程
+            </button>
+          </div>
+
+          <div id="day-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Active Day Header -->
+          <div id="day-header-card" class="rounded-3xl p-4 flex items-center justify-between gap-2"></div>
+
+          <div id="timeline-items" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== TAB 3: EXPENSES ==================== -->
+        <section id="tab-expenses" class="tab-panel hidden space-y-3.5">
+          <!-- Total Banner Card -->
+          <div class="minnie-banner rounded-3xl p-4 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs text-white/85">旅程總花費（折合台幣）</div>
+                <div id="exp-hero-total" class="mt-1 text-2xl font-bold font-mono tabular-nums text-white">NT$ 0</div>
+                <div id="exp-hero-sub" class="mt-1 text-xs font-mono" style="color: #FFE7B3;">每人平均 NT$ 0</div>
+              </div>
+              <button onclick="openSheet('expense')" class="shrink-0 mt-1 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="background: #FFFDF8; color: #9C223B;">
+                + 記一筆
+              </button>
+            </div>
+            <div id="exp-rates-bar" class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs text-white/85 font-mono">
+              <span>SGD ≈ 24.2 TWD</span>
+              <span>USD ≈ 32.5 TWD</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 p-1 rounded-2xl warm-card text-xs">
+            <button id="seg-ledger" onclick="setExpenseSubView('ledger')" class="py-1.5 rounded-xl font-semibold transition-colors text-white" style="background: #17336B;">
+              消費明細
+            </button>
+            <button id="seg-split" onclick="setExpenseSubView('split')" class="py-1.5 rounded-xl font-medium transition-colors muted-ink">
+              分帳結算
+            </button>
+            <button id="seg-stats" onclick="setExpenseSubView('stats')" class="py-1.5 rounded-xl font-medium transition-colors muted-ink">
+              分類佔比
+            </button>
+          </div>
+
+          <div id="exp-view-ledger" class="space-y-3">
+            <div id="exp-cat-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="exp-ledger-list" class="space-y-2.5"></div>
+          </div>
+
+          <div id="exp-view-split" class="hidden space-y-3">
+            <div class="warm-card rounded-3xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">最少轉帳結算建議</h3>
+                <span class="text-xs muted-ink">自動抵銷墊付</span>
+              </div>
+              <div id="exp-settlement-list" class="space-y-2"></div>
+            </div>
+
+            <div class="warm-card rounded-3xl p-4 space-y-2.5">
+              <h3 class="text-sm font-bold">各房收支淨額</h3>
+              <div id="exp-member-balances" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div id="exp-view-stats" class="hidden">
+            <div class="warm-card rounded-3xl p-4 space-y-3">
+              <h3 class="text-sm font-bold">各類別支出比例</h3>
+              <div id="exp-category-bars" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: INFO & CHECKLIST ==================== -->
+        <section id="tab-info" class="tab-panel hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-[#162442]">行前清單與登船資訊</h2>
+              <p class="text-xs muted-ink">同行者即時共享的船票、航班與待辦</p>
+            </div>
+            <button id="admin-edit-info-btn" onclick="openSheet('editInfo')" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold soft-tint-box text-[#162442]">
+              編輯資訊
+            </button>
+          </div>
+
+          <!-- Boarding Ticket -->
+          <div class="warm-card rounded-3xl overflow-hidden">
+            <div class="disney-navy-bar px-4 py-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="gold-text text-sm">✦</span>
+                <span class="text-xs font-semibold text-white">Disney Adventure 登船資訊</span>
+              </div>
+              <span id="info-res-no" class="text-xs font-mono gold-text">—</span>
+            </div>
+            <div class="p-4 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="muted-ink block">登船港口</span>
+                <span id="info-port" class="font-semibold mt-0.5 block">—</span>
+              </div>
+              <div>
+                <span class="muted-ink block">船艙房號</span>
+                <span id="info-staterooms" class="font-semibold font-mono mt-0.5 block">—</span>
+              </div>
+              <div>
+                <span class="muted-ink block">航程</span>
+                <span id="info-sail-dates" class="font-semibold mt-0.5 block">—</span>
+              </div>
+              <div>
+                <span class="muted-ink block">晚餐梯次</span>
+                <span id="info-dining" class="font-semibold mt-0.5 block">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flight & Hotel Card -->
+          <div class="warm-card rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm">航班 & 市區住宿</span>
+              <span id="info-flight-badge" class="px-2.5 py-0.5 rounded-full font-mono font-semibold" style="background: #E8F0FC; color: #19346B;">—</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="p-2.5 rounded-2xl soft-tint-box">
+                <div class="muted-ink">去程</div>
+                <div id="info-flight-out" class="font-mono font-bold mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-2xl soft-tint-box">
+                <div class="muted-ink">回程</div>
+                <div id="info-flight-ret" class="font-mono font-bold mt-0.5">—</div>
+              </div>
+            </div>
+            <div class="pt-1 muted-ink">
+              訂位代號：<span id="info-flight-refs" class="font-mono font-semibold text-[#162442]">—</span>
+            </div>
+            <div class="pt-0.5 muted-ink">
+              住宿：<span id="info-hotel" class="text-[#162442] font-semibold">—</span>
+            </div>
+          </div>
+
+          <!-- Shared Checklist -->
+          <div class="warm-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">✦ 行前共編清單</h3>
+              <div class="flex items-center gap-2">
+                <span id="info-check-badge" class="text-xs font-mono font-semibold gold-accent">0 / 0</span>
+                <button onclick="openSheet('checklist')" class="px-2.5 py-1 rounded-full text-xs font-semibold text-white" style="background: #17336B;">+ 新增</button>
+              </div>
+            </div>
+            <div id="checklist-items" class="space-y-2"></div>
+          </div>
+
+          <!-- Admin-Only Family Allowlist Management -->
+          <div id="admin-invites-card" class="hidden warm-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-[#162442]">✦ 同行權限管理（Gmail 白名單）</h3>
+                <p class="text-xs muted-ink">僅管理員可見 · 加入的 Gmail 登入後即可共同檢視與記帳</p>
+              </div>
+            </div>
+            <div id="admin-invites-list" class="space-y-2"></div>
+            <div class="pt-1 border-t border-[#EFE6D6] space-y-2 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="in-inv-label" type="text" placeholder="稱呼（例：姊姊）" class="px-3 py-2 rounded-xl soft-tint-box" />
+                <select id="in-inv-room" class="px-3 py-2 rounded-xl soft-tint-box"></select>
+              </div>
+              <div class="flex gap-2">
+                <input id="in-inv-email" type="email" placeholder="example@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl soft-tint-box font-mono" />
+                <button onclick="addInviteEmail()" class="shrink-0 px-3.5 py-2 rounded-xl font-semibold text-white" style="background: #17336B;">加入</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation Dock (Shown after Auth) -->
+    <nav id="bottom-nav" class="hidden sticky bottom-0 z-20 px-3 pt-2 safe-bottom border-t border-[#E4D9C4] grid grid-cols-4 gap-1" style="background: rgba(255, 252, 245, 0.94); backdrop-filter: blur(10px);">
+      <button data-tab="home" onclick="switchTab('home')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="6.2" cy="8.9" r="3.25" />
+          <circle cx="17.8" cy="8.9" r="3.25" />
+          <circle cx="12" cy="14.6" r="5.4" />
+        </svg>
+        <span>倒數</span>
+      </button>
+      <button data-tab="itinerary" onclick="switchTab('itinerary')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <span>行程</span>
+      </button>
+      <button data-tab="expenses" onclick="switchTab('expenses')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>花費</span>
+      </button>
+      <button data-tab="info" onclick="switchTab('info')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+        <span>資訊</span>
+      </button>
+    </nav>
+
+    <!-- Mobile Bottom Sheet Modal -->
+    <div id="sheet-backdrop" class="hidden fixed inset-0 z-50 bg-[#0B162C]/55 flex items-end justify-center" onclick="if(event.target===this) closeSheet()">
+      <div class="w-full max-w-[430px] max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-x border-[#E8DEC9] bg-[#FFFDF8] text-[#162442] px-5 pt-3 pb-7 space-y-4 shadow-2xl">
+        <div class="w-10 h-1 rounded-full bg-[#DCD0B8] mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h3 id="sheet-title" class="text-sm font-bold">標題</h3>
+          <button onclick="closeSheet()" class="text-xs muted-ink px-2 py-1">關閉</button>
+        </div>
+        <div id="sheet-body" class="text-xs space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold text-white shadow-lg" style="background: rgba(13, 31, 75, 0.94);"></div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      collection,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
+
+    // ==================== FIREBASE CONFIG ====================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAEkWmpeckPVnOTrmQ5iMkiMXOv0TCdRBc",
+      appId: "1:834870340493:web:03f5ea0ca7e7b9dc85abc4",
+      authDomain: "igneous-pattern-7m2sj.firebaseapp.com",
+      messagingSenderId: "834870340493",
+      projectId: "igneous-pattern-7m2sj",
+      storageBucket: "igneous-pattern-7m2sj.firebasestorage.app"
+    };
+    const FIRESTORE_DB_ID = "disney-adventure-2027-db";
+    const TRIP_ID = "disney-2027";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    let db;
+    try {
+      db = initializeFirestore(
+        app,
+        { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) },
+        FIRESTORE_DB_ID
+      );
+    } catch {
+      db = getFirestore(app, FIRESTORE_DB_ID);
+    }
+
+    // ==================== STRUCTURED FIRESTORE ERROR HANDLING ====================
+    const OperationType = {
+      CREATE: 'create', UPDATE: 'update', DELETE: 'delete',
+      LIST: 'list', GET: 'get', WRITE: 'write'
+    };
+
+    function handleFirestoreError(error, operationType, path) {
+      const u = auth.currentUser;
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: u?.uid || null,
+          email: u?.email || null,
+          emailVerified: u?.emailVerified || null,
+          isAnonymous: u?.isAnonymous || null,
+          tenantId: u?.tenantId || null,
+          providerInfo: (u?.providerData || []).map((p) => ({ providerId: p.providerId, email: p.email }))
+        }
+      };
+      console.error('Firestore Error:', JSON.stringify(errInfo));
+      return errInfo;
+    }
+
+    // ==================== STATIC UI CONSTANTS ====================
+    const DAY_META = [
+      { day: 1, date: '1/24', dow: '日', title: '出發 · 抵達新加坡', cruise: false },
+      { day: 2, date: '1/25', dow: '一', title: '登上迪士尼探險號！', cruise: true },
+      { day: 3, date: '1/26', dow: '二', title: '海上巡遊 · 玩樂與百老匯', cruise: true },
+      { day: 4, date: '1/27', dow: '三', title: '海上巡遊 · 泳池與海上煙火', cruise: true },
+      { day: 5, date: '1/28', dow: '四', title: '下船 · 新加坡市區探索', cruise: false },
+      { day: 6, date: '1/29', dow: '五', title: '新加坡全日親子暢玩', cruise: false },
+      { day: 7, date: '1/30', dow: '六', title: '星耀樟宜採買 · 返台', cruise: false }
+    ];
+
+    const TARGETS = {
+      flight: {
+        iso: '2027-01-24T08:25:00+08:00',
+        label: '距離奇幻啟程',
+        sub: '2027 年 1 月 24 日 08:25 · 桃園機場出發'
+      },
+      cruise: {
+        iso: '2027-01-25T13:00:00+08:00',
+        label: '距離郵輪登船',
+        sub: '2027 年 1 月 25 日 · 濱海灣郵輪中心登船'
+      }
+    };
+
+    const CAT_STYLES = {
+      '郵輪': 'background:#E8F0FC; color:#19346B;',
+      '登船': 'background:#FAF0D7; color:#8C6318;',
+      '表演': 'background:#F2E8FC; color:#5F2E91;',
+      '餐飲': 'background:#FCEAED; color:#9C223B;',
+      '交通': 'background:#E4F3F7; color:#195E73;',
+      '住宿': 'background:#EEEBF9; color:#453582;',
+      '景點': 'background:#EBF5EE; color:#256341;',
+      '購物': 'background:#FEF3E2; color:#9A5B13;',
+      '其他': 'background:#F0EAE0; color:#4A5568;'
+    };
+
+    const ROOM_BADGE_STYLES = [
+      { bg: '#E8F0FC', fg: '#19346B', dot: '#2B59B4' },
+      { bg: '#FAF0D7', fg: '#8C6318', dot: '#D49F32' },
+      { bg: '#FCEAED', fg: '#9C223B', dot: '#D94B65' },
+      { bg: '#EBF5EE', fg: '#256341', dot: '#3A9A65' }
+    ];
+
+    // ==================== APP STATE ====================
+    let currentUser = null;
+    let isAdminUser = false;
+    let tripData = null;
+    let itineraryItems = [];
+    let expenses = [];
+    let checklist = [];
+    let invites = [];
+    let activeUnsubs = [];
+
+    let activeTab = 'home';
+    let countdownMode = 'flight';
+    let activeDay = 2;
+    let expenseSubView = 'ledger';
+    let activeExpFilter = '全部';
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getRates() {
+      return tripData?.rates || { TWD: 1, SGD: 24.2, USD: 32.5 };
+    }
+
+    function getRooms() {
+      return (tripData?.rooms && tripData.rooms.length) ? tripData.rooms : ['Pei 家', '爸媽房', '姊姊家'];
+    }
+
+    function getTravelerCount() {
+      return Number(tripData?.totalTravelers) || 10;
+    }
+
+    function toTWD(amt, cur) {
+      const rates = getRates();
+      return Math.round(Number(amt || 0) * (rates[cur] || 1));
+    }
+
+    function fmtTWD(n) {
+      return 'NT$ ' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function catPillStyle(cat) {
+      return CAT_STYLES[cat] || 'background:#F0EAE0; color:#4A5568;';
+    }
+
+    // ==================== VIEW GATE SWITCHING ====================
+    function showGate(mode) {
+      ['gate-loading', 'gate-login', 'gate-denied', 'gate-setup', 'app-content'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== mode);
+      });
+      const signedIn = mode === 'app-content';
+      document.getElementById('bottom-nav').classList.toggle('hidden', !signedIn);
+      document.getElementById('hdr-share-btn').classList.toggle('hidden', !signedIn);
+      document.getElementById('hdr-user-btn').classList.toggle('hidden', !currentUser);
+      document.getElementById('hero-wrapper').classList.toggle('hidden', signedIn && activeTab !== 'home');
+      requestAnimationFrame(() => resizeFireworks());
+    }
+
+    function clearListeners() {
+      activeUnsubs.forEach((fn) => { try { fn(); } catch {} });
+      activeUnsubs = [];
+    }
+
+    // ==================== AUTHENTICATION ====================
+    function detectInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      const isInApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+      document.getElementById('inapp-browser-alert').classList.toggle('hidden', !isInApp);
+    }
+
+    async function handleGoogleSignIn() {
+      const standaloneUrl = new URL(window.location.href);
+      if (standaloneUrl.hostname === '127.0.0.1') {
+        standaloneUrl.hostname = 'localhost';
+        window.location.replace(standaloneUrl.toString());
+        return;
+      }
+
+      const errBox = document.getElementById('signin-error-box');
+      errBox.classList.add('hidden');
+      errBox.innerHTML = '';
+
+      if (window.self !== window.top) {
+        errBox.innerHTML = `<div>內嵌視窗無法完成 Google 登入：</div><a href="${esc(standaloneUrl.toString())}" target="_blank" rel="noopener noreferrer" class="inline-block font-bold underline">在新分頁開啟以登入 (Open in Browser to Sign In)</a>`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('google-signin-btn');
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = err?.code || '';
+        console.error('Google Sign-In error:', code, err?.message);
+        let msg = `登入失敗（${code || '未知錯誤'}），請稍後重試。`;
+        if (['auth/popup-blocked', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/unauthorized-domain'].includes(code)) {
+          msg = `瀏覽器攔截或中斷了登入視窗（${code}）。請改用 Safari / Chrome 開啟，或點擊下方連結：`;
+        }
+        errBox.innerHTML = `<div>${esc(msg)}</div><a href="${esc(standaloneUrl.toString())}" target="_blank" rel="noopener noreferrer" class="inline-block font-bold underline">Open in Browser to Sign In</a>`;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+    }
+
+    async function handleSignOut() {
+      clearListeners();
+      closeSheet();
+      tripData = null;
+      isAdminUser = false;
+      itineraryItems = [];
+      expenses = [];
+      checklist = [];
+      invites = [];
+      await signOut(auth);
+      showToast('已登出帳號');
+    }
+
+    async function loadAuthorizedSession(user) {
+      clearListeners();
+      showGate('gate-loading');
+
+      const tripRef = doc(db, 'trips', TRIP_ID);
+      try {
+        const snap = await getDoc(tripRef);
+        if (!snap.exists()) {
+          // Only admin can read non-existent trips/{tripId} without permission-denied
+          isAdminUser = true;
+          showGate('gate-setup');
+          return;
+        }
+        tripData = snap.data();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, `trips/${TRIP_ID}`);
+        if (err?.code === 'permission-denied') {
+          document.getElementById('denied-email').textContent = user.email || '(無 Email)';
+          showGate('gate-denied');
+          return;
+        }
+        showGate('gate-login');
+        const errBox = document.getElementById('signin-error-box');
+        errBox.textContent = '無法連線至資料庫，請確認網路連線後重試。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Check admin capability via ownerId or invites list probe
+      isAdminUser = tripData?.ownerId === user.uid;
+      if (!isAdminUser) {
+        try {
+          await getDocs(collection(db, 'trips', TRIP_ID, 'invites'));
+          isAdminUser = true;
+        } catch {
+          isAdminUser = false;
+        }
+      }
+
+      // Attach scoped real-time listeners inside authenticated session
+      activeUnsubs.push(onSnapshot(
+        tripRef,
+        (s) => {
+          if (s.exists()) {
+            tripData = s.data();
+            renderAll();
+          }
+        },
+        (err) => handleFirestoreError(err, OperationType.GET, `trips/${TRIP_ID}`)
+      ));
+
+      activeUnsubs.push(onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'itinerary'),
+        (qs) => {
+          itineraryItems = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderItinerary();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, `trips/${TRIP_ID}/itinerary`)
+      ));
+
+      activeUnsubs.push(onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'expenses'),
+        (qs) => {
+          expenses = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+          expenses.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+          renderExpenses();
+          renderHome();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, `trips/${TRIP_ID}/expenses`)
+      ));
+
+      activeUnsubs.push(onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'checklist'),
+        (qs) => {
+          checklist = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+          checklist.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+          renderChecklist();
+          renderHome();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, `trips/${TRIP_ID}/checklist`)
+      ));
+
+      if (isAdminUser) {
+        activeUnsubs.push(onSnapshot(
+          collection(db, 'trips', TRIP_ID, 'invites'),
+          (qs) => {
+            invites = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+            invites.sort((a, b) => (a.email || '').localeCompare(b.email || ''));
+            renderInvites();
+          },
+          (err) => handleFirestoreError(err, OperationType.LIST, `trips/${TRIP_ID}/invites`)
+        ));
+      }
+
+      document.getElementById('admin-invites-card').classList.toggle('hidden', !isAdminUser);
+      document.getElementById('admin-edit-info-btn').classList.toggle('hidden', !isAdminUser);
+      showGate('app-content');
+      switchTab(activeTab);
+      renderAll();
+    }
+
+    function retryAccessCheck() {
+      if (currentUser) loadAuthorizedSession(currentUser);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const userBtn = document.getElementById('hdr-user-btn');
+      if (user) {
+        if (user.photoURL) {
+          userBtn.innerHTML = `<img src="${esc(user.photoURL)}" alt="avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer"/>`;
+        } else {
+          userBtn.innerHTML = `<span>${esc((user.displayName || user.email || 'U')[0].toUpperCase())}</span>`;
+        }
+        loadAuthorizedSession(user);
+      } else {
+        clearListeners();
+        showGate('gate-login');
+      }
+    });
+
+    // ==================== ADMIN SEED / BOOTSTRAP ====================
+    async function writeSeedPayload(payload) {
+      if (!currentUser) return;
+      const uid = currentUser.uid;
+      const uName = (currentUser.displayName || currentUser.email?.split('@')[0] || '管理員').slice(0, 60);
+      const batch = writeBatch(db);
+      const ts = serverTimestamp();
+
+      const t = payload.trip;
+      batch.set(doc(db, 'trips', TRIP_ID), {
+        ownerId: uid,
+        title: String(t.title || '新加坡 × 迪士尼探險號').slice(0, 100),
+        dateRange: String(t.dateRange || '2027/01/24 – 01/30 · 10 人同行 (3 房)').slice(0, 60),
+        rooms: (t.rooms && t.rooms.length ? t.rooms : ['Pei 家', '爸媽房', '姊姊家']).slice(0, 10),
+        totalTravelers: Number(t.totalTravelers) || 10,
+        rates: {
+          TWD: Number(t.rates?.TWD) || 1,
+          SGD: Number(t.rates?.SGD) || 24.2,
+          USD: Number(t.rates?.USD) || 32.5
+        },
+        boardingInfo: {
+          reservationNos: String(t.boardingInfo?.reservationNos || '').slice(0, 160),
+          port: String(t.boardingInfo?.port || '').slice(0, 160),
+          staterooms: String(t.boardingInfo?.staterooms || '').slice(0, 160),
+          sailDates: String(t.boardingInfo?.sailDates || '').slice(0, 160),
+          dining: String(t.boardingInfo?.dining || '').slice(0, 160),
+          flightOutbound: String(t.boardingInfo?.flightOutbound || '').slice(0, 160),
+          flightReturn: String(t.boardingInfo?.flightReturn || '').slice(0, 160),
+          flightBookingRefs: String(t.boardingInfo?.flightBookingRefs || '').slice(0, 160),
+          hotelNote: String(t.boardingInfo?.hotelNote || '').slice(0, 200)
+        },
+        createdAt: ts,
+        updatedAt: ts
+      });
+
+      // Commit trip doc first so subcollection tripExists(tripId) checks pass cleanly
+      await batch.commit();
+
+      const batch2 = writeBatch(db);
+      for (const inv of (payload.invites || [])) {
+        const em = String(inv.email || '').trim().toLowerCase();
+        if (!em) continue;
+        batch2.set(doc(db, 'trips', TRIP_ID, 'invites', em), {
+          email: em,
+          label: String(inv.label || em.split('@')[0]).slice(0, 60),
+          room: String(inv.room || 'Pei 家').slice(0, 40),
+          addedBy: uid,
+          createdAt: ts
+        });
+      }
+
+      for (const it of (payload.itinerary || [])) {
+        const ref = doc(collection(db, 'trips', TRIP_ID, 'itinerary'));
+        batch2.set(ref, {
+          day: Number(it.day) || 1,
+          time: String(it.time || '09:00').slice(0, 10),
+          title: String(it.title || '').slice(0, 120),
+          cat: it.cat || '郵輪',
+          loc: String(it.loc || '').slice(0, 160),
+          note: String(it.note || '').slice(0, 300),
+          createdBy: uid,
+          createdAt: ts,
+          updatedAt: ts
+        });
+      }
+
+      for (const ex of (payload.expenses || [])) {
+        const ref = doc(collection(db, 'trips', TRIP_ID, 'expenses'));
+        batch2.set(ref, {
+          date: String(ex.date || '行前').slice(0, 20),
+          title: String(ex.title || '').slice(0, 120),
+          cat: ex.cat || '其他',
+          amount: Number(ex.amount) || 1,
+          currency: ex.currency || 'TWD',
+          payer: String(ex.payer || 'Pei 家').slice(0, 40),
+          split: Array.from(new Set(ex.split || ['Pei 家'])).slice(0, 10),
+          note: String(ex.note || '').slice(0, 300),
+          createdBy: uid,
+          createdByName: uName,
+          createdAt: ts,
+          updatedAt: ts
+        });
+      }
+
+      (payload.checklist || []).forEach((ck, idx) => {
+        const ref = doc(collection(db, 'trips', TRIP_ID, 'checklist'));
+        batch2.set(ref, {
+          text: String(ck.text || '').slice(0, 160),
+          owner: String(ck.owner || '全員').slice(0, 40),
+          done: Boolean(ck.done),
+          sortOrder: Number.isFinite(ck.sortOrder) ? ck.sortOrder : idx + 1,
+          createdBy: uid,
+          updatedBy: uid,
+          createdAt: ts,
+          updatedAt: ts
+        });
+      });
+
+      await batch2.commit();
+    }
+
+    async function importSeedJson() {
+      const raw = document.getElementById('seed-json-input').value.trim();
+      const status = document.getElementById('seed-status');
+      const btn = document.getElementById('seed-import-btn');
+      status.classList.remove('hidden');
+
+      let payload;
+      try {
+        payload = JSON.parse(raw);
+        if (!payload || !payload.trip) throw new Error('JSON 缺少 trip 欄位');
+      } catch (e) {
+        status.style.color = '#9C223B';
+        status.textContent = 'JSON 格式有誤：' + e.message;
+        return;
+      }
+
+      btn.disabled = true;
+      status.style.color = '#19346B';
+      status.textContent = '正在寫入 Firestore…';
+      try {
+        await writeSeedPayload(payload);
+        showToast('✦ 旅程資料已安全寫入 Firestore！');
+        await loadAuthorizedSession(currentUser);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `trips/${TRIP_ID}`);
+        status.style.color = '#9C223B';
+        status.textContent = '寫入失敗：' + (err?.message || err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function initBlankTrip() {
+      const status = document.getElementById('seed-status');
+      status.classList.remove('hidden');
+      status.style.color = '#19346B';
+      status.textContent = '正在建立空白旅程…';
+      try {
+        await writeSeedPayload({
+          trip: {
+            title: '新加坡 × 迪士尼探險號',
+            dateRange: '2027/01/24 – 01/30',
+            rooms: ['Pei 家', '爸媽房', '姊姊家'],
+            totalTravelers: 10,
+            rates: { TWD: 1, SGD: 24.2, USD: 32.5 },
+            boardingInfo: {
+              reservationNos: '待填寫',
+              port: '濱海灣郵輪中心 (MBCCS)',
+              staterooms: '待填寫',
+              sailDates: '3 晚海上巡遊 (1/25–28)',
+              dining: '20:15 同桌用餐',
+              flightOutbound: '1/24 (日) 08:25 → 13:25',
+              flightReturn: '1/30 (六) 14:45 → 19:25',
+              flightBookingRefs: '待填寫',
+              hotelNote: '新加坡市區住宿（待補充）'
+            }
+          },
+          invites: [],
+          itinerary: [],
+          expenses: [],
+          checklist: []
+        });
+        showToast('✦ 空白旅程建立完成！');
+        await loadAuthorizedSession(currentUser);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `trips/${TRIP_ID}`);
+        status.style.color = '#9C223B';
+        status.textContent = '建立失敗：' + (err?.message || err);
+      }
+    }
+
+    // ==================== RENDERERS ====================
+    function renderAll() {
+      if (tripData) {
+        document.getElementById('hdr-title').textContent = tripData.title || '新加坡 × 迪士尼探險號';
+        document.getElementById('hdr-sub').textContent = tripData.dateRange || '2027/01/24 – 01/30';
+      }
+      renderHome();
+      renderItinerary();
+      renderExpenses();
+      renderInfo();
+      renderChecklist();
+      renderInvites();
+    }
+
+    function renderHome() {
+      const total = expenses.reduce((s, e) => s + toTWD(e.amount, e.currency), 0);
+      const travelers = getTravelerCount();
+      const done = checklist.filter((c) => c.done).length;
+      const pct = checklist.length ? Math.round((done / checklist.length) * 100) : 0;
+
+      document.getElementById('home-total-twd').textContent = fmtTWD(total);
+      document.getElementById('home-per-person').textContent = `人均 ${fmtTWD(total / travelers)} (${travelers} 人)`;
+      document.getElementById('home-check-ratio').textContent = `${done} / ${checklist.length} 完成`;
+      document.getElementById('home-check-bar').style.width = pct + '%';
+
+      const rooms = getRooms();
+      document.getElementById('home-rooms-pills').innerHTML = rooms.map((r, i) => {
+        const st = ROOM_BADGE_STYLES[i % ROOM_BADGE_STYLES.length];
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium" style="background:${st.bg}; color:${st.fg};"><span class="w-2 h-2 rounded-full" style="background:${st.dot};"></span>${esc(r)}</span>`;
+      }).join('');
+
+      const recent = expenses.slice(-3).reverse();
+      document.getElementById('home-recent-exp').innerHTML = recent.length
+        ? recent.map((e) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">${esc(e.title)}</div>
+                <div class="text-xs muted-ink">${esc(e.payer)} 先付 · ${e.split.length === 1 ? esc(e.split[0]) + ' 自付' : e.split.length + ' 房均分'}</div>
+              </div>
+              <div class="text-right shrink-0 font-mono tabular-nums">
+                <div class="text-xs font-bold">${esc(e.currency)} ${Number(e.amount).toLocaleString()}</div>
+                ${e.currency !== 'TWD' ? `<div class="text-xs muted-ink">≈ ${fmtTWD(toTWD(e.amount, e.currency))}</div>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<div class="text-xs muted-ink py-2 text-center">尚無記帳紀錄，點右上「+ 記一筆」開始吧！</div>';
+    }
+
+    function renderItinerary() {
+      document.getElementById('day-pills').innerHTML = DAY_META.map((d) => {
+        const active = d.day === activeDay;
+        return `
+          <button onclick="selectDay(${d.day})" class="shrink-0 w-16 py-2 rounded-2xl border text-center transition-all" style="${
+            active
+              ? 'background: linear-gradient(145deg, #10234C, #234688); border-color: transparent; color: #FFFFFF; box-shadow: 0 6px 14px -4px rgba(16,35,76,0.35);'
+              : 'background: #FFFDF8; border-color: #E8DEC9; color: #162442;'
+          }">
+            <div class="text-xs" style="color:${active ? '#F4D586' : '#5A6A88'};">${d.cruise ? '✦ ' : ''}D${d.day}</div>
+            <div class="text-xs font-bold font-mono mt-0.5">${d.date}</div>
+          </button>
+        `;
+      }).join('');
+
+      const cur = DAY_META.find((d) => d.day === activeDay) || DAY_META[0];
+      const card = document.getElementById('day-header-card');
+      card.style.cssText = cur.cruise
+        ? 'background: linear-gradient(135deg, #132959 0%, #24488A 100%); color: #FFFFFF; box-shadow: 0 10px 24px -8px rgba(19,41,89,0.35);'
+        : 'background: #FFFDF8; border: 1px solid #E8DEC9; color: #162442;';
+
+      card.innerHTML = `
+        <div class="min-w-0">
+          <div class="text-xs font-mono" style="color:${cur.cruise ? '#F4D586' : '#5A6A88'};">Day ${cur.day} · 2027/${cur.date} (${cur.dow})</div>
+          <div class="text-sm font-bold mt-0.5 truncate">${esc(cur.title)}</div>
+        </div>
+        <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold" style="${
+          cur.cruise
+            ? 'background: rgba(244,213,134,0.2); color: #F4D586;'
+            : 'background: #E8F0FC; color: #19346B;'
+        }">
+          ${cur.cruise ? '✦ 郵輪日' : '新加坡'}
+        </span>
+      `;
+
+      const dayItems = itineraryItems
+        .filter((it) => Number(it.day) === activeDay)
+        .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+
+      document.getElementById('timeline-items').innerHTML = dayItems.length
+        ? dayItems.map((item, idx) => {
+            const canDel = isAdminUser || item.createdBy === currentUser?.uid;
+            return `
+              <div class="flex gap-3">
+                <div class="flex flex-col items-center w-11 shrink-0 pt-1">
+                  <span class="text-xs font-mono font-bold text-[#162442]">${esc(item.time)}</span>
+                  ${idx < dayItems.length - 1 ? '<div class="w-0.5 flex-1 rounded-full my-1.5" style="background:#DCCFB7;"></div>' : ''}
+                </div>
+                <div class="flex-1 min-w-0 warm-card rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-sm font-bold leading-snug text-[#162442]">${esc(item.title)}</div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <span class="px-2 py-0.5 rounded-full text-xs font-medium" style="${catPillStyle(item.cat)}">${esc(item.cat)}</span>
+                      ${canDel ? `<button onclick="deleteItineraryItem('${esc(item.id)}')" class="text-xs muted-ink px-1 hover:text-[#9C223B]" title="刪除">✕</button>` : ''}
+                    </div>
+                  </div>
+                  ${item.loc ? `<div class="text-xs muted-ink">${esc(item.loc)}</div>` : ''}
+                  ${item.note ? `<div class="pt-1.5 text-xs muted-ink border-t border-[#EFE6D6]">✦ ${esc(item.note)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="warm-card rounded-2xl p-5 text-center text-xs muted-ink">這一天還沒有行程，點右上「+ 新增行程」一起安排吧！</div>';
+    }
+
+    function renderExpenses() {
+      const total = expenses.reduce((s, e) => s + toTWD(e.amount, e.currency), 0);
+      const travelers = getTravelerCount();
+      const rooms = getRooms();
+      const rates = getRates();
+
+      document.getElementById('exp-hero-total').textContent = fmtTWD(total);
+      document.getElementById('exp-hero-sub').textContent = `每人平均 ${fmtTWD(total / travelers)} · ${travelers} 人 (${rooms.length} 房)`;
+      document.getElementById('exp-rates-bar').innerHTML = `<span>SGD ≈ ${rates.SGD} TWD</span><span>USD ≈ ${rates.USD} TWD</span>`;
+
+      const cats = ['全部', '郵輪', '交通', '住宿', '餐飲', '購物', '其他'];
+      document.getElementById('exp-cat-filters').innerHTML = cats.map((c) => `
+        <button onclick="setExpFilter('${c}')" class="shrink-0 px-3 py-1 rounded-full text-xs border transition-colors" style="${
+          activeExpFilter === c
+            ? 'background:#9C223B; border-color:#9C223B; color:#FFFFFF; font-weight:600;'
+            : 'background:#FFFDF8; border-color:#E8DEC9; color:#5A6A88;'
+        }">${c}</button>
+      `).join('');
+
+      const filtered = activeExpFilter === '全部' ? expenses : expenses.filter((e) => e.cat === activeExpFilter);
+      document.getElementById('exp-ledger-list').innerHTML = filtered.length
+        ? filtered.slice().reverse().map((e) => {
+            const canDel = isAdminUser || e.createdBy === currentUser?.uid;
+            return `
+              <div class="warm-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium" style="${catPillStyle(e.cat)}">${esc(e.cat)}</span>
+                    <span class="text-xs muted-ink">${esc(e.date)}</span>
+                  </div>
+                  <div class="mt-1 text-sm font-bold truncate">${esc(e.title)}</div>
+                  <div class="mt-0.5 text-xs muted-ink">${esc(e.payer)} 先付 · ${e.split.length === 1 ? esc(e.split[0]) + ' 自付' : e.split.length + ' 房均分'}</div>
+                  ${e.note ? `<div class="mt-0.5 text-xs muted-ink truncate">✦ ${esc(e.note)}</div>` : ''}
+                </div>
+                <div class="text-right shrink-0 font-mono tabular-nums flex flex-col items-end">
+                  <div class="flex items-center gap-1.5">
+                    <div class="text-sm font-bold text-[#162442]">${esc(e.currency)} ${Number(e.amount).toLocaleString()}</div>
+                    ${canDel ? `<button onclick="deleteExpenseItem('${esc(e.id)}')" class="text-xs muted-ink hover:text-[#9C223B]" title="刪除">✕</button>` : ''}
+                  </div>
+                  ${e.currency !== 'TWD' ? `<div class="text-xs muted-ink">≈ ${fmtTWD(toTWD(e.amount, e.currency))}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="warm-card rounded-2xl p-5 text-center text-xs muted-ink">這個分類目前還沒有花費紀錄</div>';
+
+      // Split settlement by rooms
+      const balances = {};
+      rooms.forEach((m) => { balances[m] = 0; });
+      expenses.forEach((e) => {
+        const twd = toTWD(e.amount, e.currency);
+        if (!(e.payer in balances)) balances[e.payer] = 0;
+        balances[e.payer] += twd;
+        const share = twd / Math.max(1, (e.split || []).length);
+        (e.split || []).forEach((m) => {
+          if (!(m in balances)) balances[m] = 0;
+          balances[m] -= share;
+        });
+      });
+
+      const debtors = [], creditors = [];
+      Object.entries(balances).forEach(([name, bal]) => {
+        if (bal < -1) debtors.push({ name, amt: -bal });
+        else if (bal > 1) creditors.push({ name, amt: bal });
+      });
+      debtors.sort((a, b) => b.amt - a.amt);
+      creditors.sort((a, b) => b.amt - a.amt);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        transfers.push({ from: debtors[i].name, to: creditors[j].name, amt: Math.round(pay) });
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 1) i++;
+        if (creditors[j].amt < 1) j++;
+      }
+
+      document.getElementById('exp-settlement-list').innerHTML = transfers.length
+        ? transfers.map((t) => `
+            <div class="flex items-center justify-between p-2.5 rounded-2xl soft-tint-box text-xs">
+              <div class="flex items-center gap-1.5 font-semibold">
+                <span>${esc(t.from)}</span>
+                <span class="muted-ink font-normal">→ 轉給</span>
+                <span>${esc(t.to)}</span>
+              </div>
+              <span class="font-mono font-bold" style="color:#9C223B;">${fmtTWD(t.amt)}</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs muted-ink">目前各房帳目已完全結清 ✦</div>';
+
+      document.getElementById('exp-member-balances').innerHTML = Object.entries(balances).map(([name, bal]) => `
+        <div class="flex items-center justify-between text-xs py-1.5 border-b border-[#EFE6D6] last:border-0">
+          <span class="font-semibold">${esc(name)}</span>
+          <span class="font-mono font-bold" style="color:${bal >= 0 ? '#1E7A4C' : '#C22E47'};">
+            ${bal >= 0 ? '+' : '-'}${fmtTWD(Math.abs(bal))}
+          </span>
+        </div>
+      `).join('');
+
+      const catTotals = {};
+      expenses.forEach((e) => { catTotals[e.cat] = (catTotals[e.cat] || 0) + toTWD(e.amount, e.currency); });
+      const barColors = ['#1B3B78', '#D1405A', '#D9A73E', '#2B7A8C', '#6A4DA3', '#4A5568'];
+      document.getElementById('exp-category-bars').innerHTML = Object.entries(catTotals).length
+        ? Object.entries(catTotals)
+            .sort((a, b) => b[1] - a[1])
+            .map(([cat, val], idx) => {
+              const pct = total ? Math.round((val / total) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="font-semibold">${esc(cat)}</span>
+                    <span class="font-mono muted-ink">${fmtTWD(val)} (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full overflow-hidden" style="background:#EFE7D8;">
+                    <div class="h-full rounded-full" style="width:${pct}%; background:${barColors[idx % barColors.length]};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+        : '<div class="text-xs muted-ink">尚無花費分類統計</div>';
+    }
+
+    function renderInfo() {
+      const b = tripData?.boardingInfo || {};
+      document.getElementById('info-res-no').textContent = b.reservationNos || '—';
+      document.getElementById('info-port').textContent = b.port || '—';
+      document.getElementById('info-staterooms').textContent = b.staterooms || '—';
+      document.getElementById('info-sail-dates').textContent = b.sailDates || '—';
+      document.getElementById('info-dining').textContent = b.dining || '—';
+      document.getElementById('info-flight-badge').textContent = '星宇 JX771 / 772';
+      document.getElementById('info-flight-out').textContent = b.flightOutbound || '—';
+      document.getElementById('info-flight-ret').textContent = b.flightReturn || '—';
+      document.getElementById('info-flight-refs').textContent = b.flightBookingRefs || '—';
+      document.getElementById('info-hotel').textContent = b.hotelNote || '—';
+
+      const roomSel = document.getElementById('in-inv-room');
+      if (roomSel) {
+        roomSel.innerHTML = getRooms().map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      }
+    }
+
+    function renderChecklist() {
+      const done = checklist.filter((c) => c.done).length;
+      document.getElementById('info-check-badge').textContent = `${done} / ${checklist.length}`;
+      document.getElementById('checklist-items').innerHTML = checklist.length
+        ? checklist.map((item) => {
+            const canDel = isAdminUser || item.createdBy === currentUser?.uid;
+            return `
+              <div class="flex items-center gap-2 p-2.5 rounded-2xl soft-tint-box">
+                <button onclick="toggleCheck('${esc(item.id)}')" class="flex-1 min-w-0 text-left flex items-center gap-3">
+                  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-xs" style="${
+                    item.done
+                      ? 'background: #17336B; border-color: #17336B; color: #F4D586; font-weight: 700;'
+                      : 'background: #FFFDF8; border-color: #CFC2AA;'
+                  }">
+                    ${item.done ? '✓' : ''}
+                  </span>
+                  <span class="flex-1 min-w-0 text-xs ${item.done ? 'line-through muted-ink' : 'font-semibold text-[#162442]'}">${esc(item.text)}</span>
+                </button>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium" style="background:#E8F0FC; color:#19346B;">${esc(item.owner)}</span>
+                ${canDel ? `<button onclick="deleteChecklistItem('${esc(item.id)}')" class="text-xs muted-ink px-1 hover:text-[#9C223B]" title="刪除">✕</button>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<div class="text-xs muted-ink text-center py-2">尚無待辦項目</div>';
+    }
+
+    function renderInvites() {
+      if (!isAdminUser) return;
+      document.getElementById('admin-invites-list').innerHTML = invites.length
+        ? invites.map((inv) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-[#162442] truncate">${esc(inv.label)} <span class="muted-ink font-normal">· ${esc(inv.room)}</span></div>
+                <div class="font-mono muted-ink truncate">${esc(inv.email)}</div>
+              </div>
+              <button onclick="removeInviteEmail('${esc(inv.id)}')" class="shrink-0 px-2 py-1 rounded-lg text-xs text-[#9C223B] hover:bg-[#FCEAED]">移除</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs muted-ink">尚未加入其他同行家人 Gmail</div>';
+    }
+
+    // ==================== FIRESTORE CRUD ACTIONS ====================
+    async function toggleCheck(id) {
+      if (!currentUser) return;
+      const item = checklist.find((c) => c.id === id);
+      if (!item) return;
+      const path = `trips/${TRIP_ID}/checklist/${id}`;
+      try {
+        await updateDoc(doc(db, 'trips', TRIP_ID, 'checklist', id), {
+          done: !item.done,
+          updatedBy: currentUser.uid,
+          updatedAt: serverTimestamp()
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, path);
+        showToast('更新失敗，請稍後重試');
+      }
+    }
+
+    async function submitExpense() {
+      if (!currentUser) return;
+      const title = document.getElementById('in-exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('in-exp-amt').value);
+      const currency = document.getElementById('in-exp-cur').value;
+      const cat = document.getElementById('in-exp-cat').value;
+      const payer = document.getElementById('in-exp-payer').value;
+      const date = document.getElementById('in-exp-date').value.trim() || '1/26';
+      const note = document.getElementById('in-exp-note').value.trim().slice(0, 300);
+      const split = Array.from(document.querySelectorAll('input[name="in-exp-split"]:checked')).map((el) => el.value);
+
+      if (!title) { showToast('請輸入消費項目'); return; }
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) { showToast('請輸入正確金額'); return; }
+      if (!split.length) { showToast('請至少勾選 1 個分攤房別'); return; }
+
+      const path = `trips/${TRIP_ID}/expenses`;
+      try {
+        await addDoc(collection(db, 'trips', TRIP_ID, 'expenses'), {
+          date: date.slice(0, 20),
+          title: title.slice(0, 120),
+          cat,
+          amount,
+          currency,
+          payer: payer.slice(0, 40),
+          split: Array.from(new Set(split)).slice(0, 10),
+          note,
+          createdBy: currentUser.uid,
+          createdByName: (currentUser.displayName || currentUser.email?.split('@')[0] || '同行者').slice(0, 60),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        closeSheet();
+        switchTab('expenses');
+        setExpenseSubView('ledger');
+        showToast('✦ 已記帳並同步分帳');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+        showToast('記帳失敗，請檢查欄位或權限');
+      }
+    }
+
+    async function deleteExpenseItem(id) {
+      if (!confirm('確定要刪除這筆花費嗎？')) return;
+      const path = `trips/${TRIP_ID}/expenses/${id}`;
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'expenses', id));
+        showToast('已刪除花費');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+        showToast('沒有刪除權限或操作失敗');
+      }
+    }
+
+    async function submitItinerary() {
+      if (!currentUser) return;
+      const time = document.getElementById('in-it-time').value.trim() || '15:00';
+      const title = document.getElementById('in-it-title').value.trim();
+      const cat = document.getElementById('in-it-cat').value;
+      const loc = document.getElementById('in-it-loc').value.trim().slice(0, 160);
+      const note = document.getElementById('in-it-note').value.trim().slice(0, 300);
+
+      if (!title) { showToast('請輸入行程名稱'); return; }
+
+      const path = `trips/${TRIP_ID}/itinerary`;
+      try {
+        await addDoc(collection(db, 'trips', TRIP_ID, 'itinerary'), {
+          day: Number(activeDay),
+          time: time.slice(0, 10),
+          title: title.slice(0, 120),
+          cat,
+          loc,
+          note,
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        closeSheet();
+        showToast(`✦ 已加入 Day ${activeDay} 行程`);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+        showToast('新增行程失敗');
+      }
+    }
+
+    async function deleteItineraryItem(id) {
+      if (!confirm('確定要刪除這個行程項目嗎？')) return;
+      const path = `trips/${TRIP_ID}/itinerary/${id}`;
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'itinerary', id));
+        showToast('已刪除行程');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+        showToast('刪除失敗');
+      }
+    }
+
+    async function submitChecklist() {
+      if (!currentUser) return;
+      const text = document.getElementById('in-ck-text').value.trim();
+      const owner = document.getElementById('in-ck-owner').value.trim() || '全員';
+      if (!text) { showToast('請輸入待辦事項'); return; }
+
+      const path = `trips/${TRIP_ID}/checklist`;
+      try {
+        await addDoc(collection(db, 'trips', TRIP_ID, 'checklist'), {
+          text: text.slice(0, 160),
+          owner: owner.slice(0, 40),
+          done: false,
+          sortOrder: checklist.length + 1,
+          createdBy: currentUser.uid,
+          updatedBy: currentUser.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        closeSheet();
+        showToast('✦ 已新增行前待辦');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+        showToast('新增待辦失敗');
+      }
+    }
+
+    async function deleteChecklistItem(id) {
+      if (!confirm('確定要刪除這項待辦嗎？')) return;
+      const path = `trips/${TRIP_ID}/checklist/${id}`;
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'checklist', id));
+        showToast('已刪除待辦');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+        showToast('刪除失敗');
+      }
+    }
+
+    async function addInviteEmail() {
+      if (!isAdminUser || !currentUser) return;
+      const email = document.getElementById('in-inv-email').value.trim().toLowerCase();
+      const label = document.getElementById('in-inv-label').value.trim() || email.split('@')[0];
+      const room = document.getElementById('in-inv-room').value || getRooms()[0];
+
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
+        showToast('請輸入正確的 Gmail 格式');
+        return;
+      }
+
+      const path = `trips/${TRIP_ID}/invites/${email}`;
+      try {
+        await setDoc(doc(db, 'trips', TRIP_ID, 'invites', email), {
+          email,
+          label: label.slice(0, 60),
+          room: room.slice(0, 40),
+          addedBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById('in-inv-email').value = '';
+        document.getElementById('in-inv-label').value = '';
+        showToast(`✦ 已授權 ${email}`);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+        showToast('加入白名單失敗');
+      }
+    }
+
+    async function removeInviteEmail(emailId) {
+      if (!isAdminUser) return;
+      if (!confirm(`確定要移除 ${emailId} 的存取權限嗎？`)) return;
+      const path = `trips/${TRIP_ID}/invites/${emailId}`;
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'invites', emailId));
+        showToast('已移除權限');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+        showToast('移除失敗');
+      }
+    }
+
+    async function submitEditInfo() {
+      if (!isAdminUser || !tripData) return;
+      const sgd = parseFloat(document.getElementById('in-rate-sgd').value) || 24.2;
+      const usd = parseFloat(document.getElementById('in-rate-usd').value) || 32.5;
+      const hotelNote = document.getElementById('in-info-hotel').value.trim().slice(0, 200);
+      const resNos = document.getElementById('in-info-res').value.trim().slice(0, 160);
+      const staterooms = document.getElementById('in-info-rooms').value.trim().slice(0, 160);
+
+      const path = `trips/${TRIP_ID}`;
+      try {
+        await updateDoc(doc(db, 'trips', TRIP_ID), {
+          rates: { TWD: 1, SGD: sgd, USD: usd },
+          boardingInfo: {
+            ...tripData.boardingInfo,
+            reservationNos: resNos,
+            staterooms,
+            hotelNote
+          },
+          updatedAt: serverTimestamp()
+        });
+        closeSheet();
+        showToast('✦ 已更新旅程資訊與匯率');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, path);
+        showToast('更新失敗');
+      }
+    }
+
+    // ==================== NAVIGATION & SHEETS ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('hero-wrapper').classList.toggle('hidden', tab !== 'home');
+
+      document.querySelectorAll('.mob-tab').forEach((btn) => {
+        const isAct = btn.dataset.tab === tab;
+        if (isAct) {
+          btn.style.background = '#142B5E';
+          btn.style.color = '#F4D586';
+          btn.style.fontWeight = '600';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = '#5A6A88';
+          btn.style.fontWeight = '500';
+        }
+      });
+      if (tab === 'home') requestAnimationFrame(() => resizeFireworks());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToDay(day) {
+      activeDay = day;
+      renderItinerary();
+      switchTab('itinerary');
+    }
+
+    function selectDay(d) { activeDay = d; renderItinerary(); }
+    function setExpFilter(cat) { activeExpFilter = cat; renderExpenses(); }
+
+    function setExpenseSubView(view) {
+      expenseSubView = view;
+      ['ledger', 'split', 'stats'].forEach((v) => {
+        document.getElementById('exp-view-' + v).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById('seg-' + v);
+        if (v === view) {
+          btn.style.background = '#17336B'; btn.style.color = '#FFFFFF'; btn.style.fontWeight = '600';
+        } else {
+          btn.style.background = 'transparent'; btn.style.color = '#5A6A88'; btn.style.fontWeight = '500';
+        }
+      });
+    }
+
+    function openSheet(type) {
+      const title = document.getElementById('sheet-title');
+      const body = document.getElementById('sheet-body');
+      const rooms = getRooms();
+
+      if (type === 'expense') {
+        title.textContent = '✦ 記一筆新花費';
+        const curDayObj = DAY_META.find((d) => d.day === activeDay);
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block muted-ink mb-1">消費項目</label>
+                <input id="in-exp-title" type="text" placeholder="例：老巴剎沙嗲 / Grab 車資" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+              </div>
+              <div>
+                <label class="block muted-ink mb-1">日期</label>
+                <input id="in-exp-date" type="text" value="${curDayObj ? curDayObj.date : '1/26'}" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block muted-ink mb-1">金額</label>
+                <input id="in-exp-amt" type="number" step="0.01" placeholder="0" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+              </div>
+              <div>
+                <label class="block muted-ink mb-1">幣別</label>
+                <select id="in-exp-cur" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
+                  <option value="SGD">SGD 新幣 (市區)</option>
+                  <option value="USD">USD 美金 (船上)</option>
+                  <option value="TWD">TWD 台幣</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block muted-ink mb-1">分類</label>
+                <select id="in-exp-cat" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
+                  <option value="餐飲">餐飲</option>
+                  <option value="郵輪">郵輪</option>
+                  <option value="交通">交通</option>
+                  <option value="住宿">住宿</option>
+                  <option value="購物">購物</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="block muted-ink mb-1">先墊付的房別</label>
+                <select id="in-exp-payer" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
+                  ${rooms.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">分攤房別（可複選）</label>
+              <div class="flex flex-wrap gap-2">
+                ${rooms.map((m) => `
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl soft-tint-box cursor-pointer">
+                    <input type="checkbox" name="in-exp-split" value="${esc(m)}" checked class="accent-[#17336B]" />
+                    <span>${esc(m)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">備註（選填）</label>
+              <input id="in-exp-note" type="text" placeholder="例：含小費或刷哪張卡" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <button onclick="submitExpense()" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: linear-gradient(135deg, #9C223B, #C93852);">
+              ✦ 儲存並即時同步分帳
+            </button>
+          </div>
+        `;
+      } else if (type === 'itinerary') {
+        title.textContent = `✦ 新增至 Day ${activeDay} 行程`;
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block muted-ink mb-1">時間</label>
+                <input id="in-it-time" type="text" value="15:00" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+              </div>
+              <div class="col-span-2">
+                <label class="block muted-ink mb-1">分類</label>
+                <select id="in-it-cat" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
+                  <option value="郵輪">郵輪</option>
+                  <option value="登船">登船</option>
+                  <option value="表演">表演</option>
+                  <option value="餐飲">餐飲</option>
+                  <option value="景點">景點</option>
+                  <option value="交通">交通</option>
+                  <option value="住宿">住宿</option>
+                  <option value="購物">購物</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">行程名稱</label>
+              <input id="in-it-title" type="text" placeholder="例：Toy Story Place 戲水拍照" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">地點 / Deck 樓層</label>
+              <input id="in-it-loc" type="text" placeholder="例：Deck 17 · Toy Story Place" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">備註（選填）</label>
+              <input id="in-it-note" type="text" placeholder="例：提早 20 分鐘排隊" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <button onclick="submitItinerary()" class="w-full py-2.5 rounded-xl font-bold" style="background: linear-gradient(135deg, #10234C, #24488A); color: #F4D586;">
+              ✦ 加入 Day ${activeDay} 時間軸
+            </button>
+          </div>
+        `;
+      } else if (type === 'checklist') {
+        title.textContent = '✦ 新增行前待辦';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <label class="block muted-ink mb-1">待辦內容</label>
+              <input id="in-ck-text" type="text" placeholder="例：準備英規轉接頭、泳衣" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">負責人</label>
+              <input id="in-ck-owner" type="text" value="全員" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <button onclick="submitChecklist()" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: #17336B;">
+              ✦ 加入行前清單
+            </button>
+          </div>
+        `;
+      } else if (type === 'editInfo') {
+        const b = tripData?.boardingInfo || {};
+        const r = getRates();
+        title.textContent = '✦ 編輯登船／住宿資訊與匯率';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block muted-ink mb-1">SGD 匯率 (TWD)</label>
+                <input id="in-rate-sgd" type="number" step="0.1" value="${r.SGD}" class="w-full px-3 py-2 rounded-xl soft-tint-box font-mono" />
+              </div>
+              <div>
+                <label class="block muted-ink mb-1">USD 匯率 (TWD)</label>
+                <input id="in-rate-usd" type="number" step="0.1" value="${r.USD}" class="w-full px-3 py-2 rounded-xl soft-tint-box font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">訂位編號</label>
+              <input id="in-info-res" type="text" value="${esc(b.reservationNos || '')}" class="w-full px-3 py-2 rounded-xl soft-tint-box font-mono" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">船艙房號</label>
+              <input id="in-info-rooms" type="text" value="${esc(b.staterooms || '')}" class="w-full px-3 py-2 rounded-xl soft-tint-box font-mono" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">新加坡市區飯店</label>
+              <input id="in-info-hotel" type="text" value="${esc(b.hotelNote || '')}" class="w-full px-3 py-2 rounded-xl soft-tint-box" />
+            </div>
+            <button onclick="submitEditInfo()" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: #17336B;">
+              ✦ 儲存更新
+            </button>
+          </div>
+        `;
+      } else if (type === 'share') {
+        const url = window.location.href.split('#')[0];
+        title.textContent = '✦ 分享給同行家人';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <p class="muted-ink leading-relaxed">把這個連結貼到家族 LINE 群組，已在白名單內的家人用 <strong>Safari / Chrome</strong> 開啟並登入 Google 帳號即可一起看行程和記帳：</p>
+            <div class="p-3 rounded-2xl soft-tint-box space-y-2">
+              <div class="flex gap-2">
+                <input id="share-url-input" readonly value="${esc(url)}" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-[#FFFDF8] border border-[#E8DEC9] font-mono text-xs" />
+                <button onclick="copyShareUrl()" class="shrink-0 px-3 py-2 rounded-xl text-white font-semibold" style="background:#17336B;">複製</button>
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl text-xs space-y-1" style="background: #FBF5E6; border: 1px solid #EAD8AC; color: #7C5510;">
+              <div class="font-bold">✦ 郵輪小撇步</div>
+              <p>請大家在出發前先打開一次並「加入手機主畫面」，旅程中即使在公海沒網路，也能離線查行程與先記帳，連網後會自動同步！</p>
+            </div>
+          </div>
+        `;
+      } else if (type === 'account') {
+        title.textContent = '✦ 目前登入帳號';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl soft-tint-box space-y-1">
+              <div class="font-bold text-sm">${esc(currentUser?.displayName || '同行夥伴')}</div>
+              <div class="font-mono muted-ink">${esc(currentUser?.email || '')}</div>
+              <div class="pt-1">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#E8F0FC; color:#19346B;">
+                  ${isAdminUser ? '✦ 旅程管理員' : '同行家人'}
+                </span>
+              </div>
+            </div>
+            <button onclick="handleSignOut()" class="w-full py-2.5 rounded-xl font-bold text-[#9C223B]" style="background:#FCEAED;">
+              登出 / 切換 Google 帳號
+            </button>
+          </div>
+        `;
+      }
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+    }
+
+    function closeSheet() { document.getElementById('sheet-backdrop').classList.add('hidden'); }
+
+    async function copyShareUrl() {
+      const val = document.getElementById('share-url-input').value;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('✦ 已複製連結');
+      } catch {
+        showToast('請長按上方網址複製');
+      }
+    }
+
+    // ==================== COUNTDOWN ====================
+    function setCountdownTarget(mode) {
+      countdownMode = mode;
+      const btnF = document.getElementById('cd-btn-flight');
+      const btnC = document.getElementById('cd-btn-cruise');
+      if (mode === 'flight') {
+        btnF.style.background = '#F4D586'; btnF.style.color = '#0A1738'; btnF.style.fontWeight = '600';
+        btnC.style.background = 'transparent'; btnC.style.color = 'rgba(255,255,255,0.85)'; btnC.style.fontWeight = '500';
+      } else {
+        btnC.style.background = '#F4D586'; btnC.style.color = '#0A1738'; btnC.style.fontWeight = '600';
+        btnF.style.background = 'transparent'; btnF.style.color = 'rgba(255,255,255,0.85)'; btnF.style.fontWeight = '500';
+      }
+      const cfg = TARGETS[mode];
+      document.getElementById('cd-label').textContent = cfg.label;
+      document.getElementById('cd-date-sub').textContent = cfg.sub;
+      updateCountdown();
+      const rect = fwCanvas.getBoundingClientRect();
+      if (rect.width > 0) spawnBurst(rect.width * 0.5, rect.height * 0.25, 30);
+    }
+
+    function updateCountdown() {
+      const targetMs = new Date(TARGETS[countdownMode].iso).getTime();
+      let diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+      const days = Math.floor(diff / 86400); diff %= 86400;
+      const hrs = Math.floor(diff / 3600); diff %= 3600;
+      const mins = Math.floor(diff / 60);
+      const secs = diff % 60;
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hrs).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+
+    // ==================== LIVE FIREWORKS ENGINE ====================
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    const fwParticles = [];
+    const fwFlashes = [];
+    const fwStars = [];
+    const FW_PALETTES = [
+      ['#FFE799', '#FFF6D6', '#FFB84D'],
+      ['#FF9EC7', '#FFD6E8', '#FFE49E'],
+      ['#8BE2FF', '#D6F5FF', '#FFF4C7'],
+      ['#C9A8FF', '#FFE699', '#FFFFFF']
+    ];
+
+    function resizeFireworks() {
+      const card = document.getElementById('fireworks-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fwCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      fwCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fwStars.length = 0;
+      for (let i = 0; i < 36; i++) {
+        fwStars.push({
+          x: Math.random() * rect.width,
+          y: Math.random() * (rect.height * 0.62),
+          r: Math.random() * 1.4 + 0.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnBurst(x, y, count = 34) {
+      const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+      fwFlashes.push({ x, y, r: 28, life: 1, color: pal[0] });
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = (i % 2 === 0 ? 1.8 : 1.05) + Math.random() * 1.4;
+        fwParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.009,
+          color: pal[i % pal.length],
+          size: 1.8 + Math.random() * 1.6
+        });
+      }
+    }
+
+    function burstAtClick(e) {
+      const rect = fwCanvas.getBoundingClientRect();
+      spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 42);
+    }
+
+    let fwTick = 0;
+    function animateFireworks() {
+      const rect = fwCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        fwCtx.clearRect(0, 0, rect.width, rect.height);
+        fwTick += 0.04;
+        for (const s of fwStars) {
+          const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(fwTick + s.phase));
+          fwCtx.fillStyle = `rgba(255, 245, 210, ${a.toFixed(2)})`;
+          fwCtx.beginPath();
+          fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+        if (Math.random() < 0.04) {
+          spawnBurst(rect.width * (0.14 + Math.random() * 0.72), rect.height * (0.12 + Math.random() * 0.30), 32);
+        }
+        for (let i = fwFlashes.length - 1; i >= 0; i--) {
+          const f = fwFlashes[i];
+          f.life -= 0.04;
+          if (f.life <= 0) { fwFlashes.splice(i, 1); continue; }
+          const grad = fwCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * (1.3 - f.life * 0.3));
+          grad.addColorStop(0, `rgba(255, 250, 224, ${(f.life * 0.55).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(255, 250, 224, 0)');
+          fwCtx.fillStyle = grad;
+          fwCtx.beginPath();
+          fwCtx.arc(f.x, f.y, f.r * 1.4, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+        for (let i = fwParticles.length - 1; i >= 0; i--) {
+          const p = fwParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.965;
+          p.vy = p.vy * 0.965 + 0.025;
+          p.life -= p.decay;
+          if (p.life <= 0) { fwParticles.splice(i, 1); continue; }
+          fwCtx.save();
+          fwCtx.globalAlpha = Math.min(1, p.life * 1.15);
+          fwCtx.strokeStyle = p.color;
+          fwCtx.lineWidth = Math.max(0.9, p.size * 0.65 * p.life);
+          fwCtx.lineCap = 'round';
+          fwCtx.beginPath();
+          fwCtx.moveTo(p.x, p.y);
+          fwCtx.lineTo(p.x - p.vx * 5.2, p.y - p.vy * 5.2);
+          fwCtx.stroke();
+          fwCtx.fillStyle = '#FFFFFF';
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, Math.max(0.7, p.size * 0.55 * p.life), 0, Math.PI * 2);
+          fwCtx.fill();
+          fwCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateFireworks);
+    }
+
+    // ==================== EXPOSE WINDOW HANDLERS ====================
+    Object.assign(window, {
+      handleGoogleSignIn,
+      handleSignOut,
+      retryAccessCheck,
+      importSeedJson,
+      initBlankTrip,
+      setCountdownTarget,
+      burstAtClick,
+      switchTab,
+      jumpToDay,
+      selectDay,
+      setExpenseSubView,
+      setExpFilter,
+      openSheet,
+      closeSheet,
+      copyShareUrl,
+      toggleCheck,
+      submitExpense,
+      deleteExpenseItem,
+      submitItinerary,
+      deleteItineraryItem,
+      submitChecklist,
+      deleteChecklistItem,
+      addInviteEmail,
+      removeInviteEmail,
+      submitEditInfo
+    });
+
+    // ==================== BOOT ====================
+    function syncOnlineStatus() {
+      document.getElementById('offline-pill').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', syncOnlineStatus);
+    window.addEventListener('offline', syncOnlineStatus);
+    syncOnlineStatus();
+
+    detectInAppBrowser();
+    setCountdownTarget('flight');
+    setInterval(updateCountdown, 1000);
+    window.addEventListener('resize', resizeFireworks);
+
+    requestAnimationFrame(() => {
+      resizeFireworks();
+      const rect = fwCanvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        spawnBurst(rect.width * 0.26, rect.height * 0.24, 30);
+        setTimeout(() => spawnBurst(rect.width * 0.74, rect.height * 0.20, 30), 420);
+      }
+      animateFireworks();
+    });
+  </script>
+</body>
+</html>
