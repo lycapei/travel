@@ -46,13 +46,53 @@
       overflow: hidden;
     }
 
-    /* Fix iOS Home Screen standalone PWA portrait bottom gap (100dvh -> 100vh) */
+    .status-bar-cap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: env(safe-area-inset-top, 0px);
+      background-color: #0D1F4B;
+      z-index: 35;
+      font-size: 1px;
+      line-height: 1px;
+      color: transparent;
+      user-select: none;
+    }
+
+    .app-header {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 62px;
+      z-index: 25;
+      opacity: 1;
+      transform: translateY(0);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+      will-change: transform, opacity;
+    }
+
+    .app-header.is-hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .main-top-pad {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 74px);
+    }
+
+    /* Fix iOS Home Screen standalone PWA portrait bottom gap (100dvh -> 100vh) & iOS 27 top blur */
     @media (display-mode: standalone), (display-mode: fullscreen) {
       html, body, .mobile-shell {
         height: 100vh;
       }
       .status-bar-cap {
-        min-height: 6px;
+        min-height: 10px;
       }
     }
 
@@ -65,37 +105,13 @@
         border-radius: 32px;
         box-shadow: 0 24px 64px -16px rgba(13, 31, 75, 0.25);
       }
-    }
-
-    .status-bar-cap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background-color: #0D1F4B;
-      z-index: 30;
-      pointer-events: none;
-    }
-
-    .status-bar-spacer {
-      height: env(safe-area-inset-top, 0px);
-      background-color: #0D1F4B;
-      flex-shrink: 0;
-    }
-
-    .app-header {
-      height: 60px;
-      opacity: 1;
-      overflow: hidden;
-      transition: height 220ms ease, opacity 180ms ease;
-      will-change: height, opacity;
-    }
-
-    .app-header.is-hidden {
-      height: 0;
-      opacity: 0;
-      box-shadow: none;
+      .app-header {
+        position: absolute;
+        top: 0;
+      }
+      .main-top-pad {
+        padding-top: 74px;
+      }
     }
 
     .app-scroll {
@@ -184,17 +200,14 @@
 </head>
 <body class="sm:bg-[var(--background)] antialiased m-0 p-0 sm:py-6 sm:px-4">
 
-  <!-- Solid Fixed iOS Status Bar Plate (removes iOS 26/27 top blur & keeps clock crisp white) -->
-  <div class="status-bar-cap sm:hidden" aria-hidden="true"></div>
+  <!-- Solid Hit-Testable Fixed iOS Status Bar Plate (removes iOS 26/27 top blur & keeps clock crisp white) -->
+  <div class="status-bar-cap sm:hidden" aria-hidden="true">&nbsp;</div>
 
   <!-- Pure Mobile App Shell -->
   <div class="mobile-shell phone-canvas sm:border sm:border-[#D8CEBC] overflow-hidden flex flex-col relative">
 
-    <!-- Status Bar Safe Area Spacer -->
-    <div class="status-bar-spacer sm:hidden" aria-hidden="true"></div>
-
-    <!-- Collapsible Disney Nautical Top Bar (hides on scroll down, reveals on scroll up) -->
-    <header id="app-header" class="app-header shrink-0 z-20 disney-navy-bar px-4 flex items-center justify-between gap-2 shadow-sm">
+    <!-- Collapsible Fixed Disney Nautical Top Bar (hides on scroll down, reveals on scroll up) -->
+    <header id="app-header" class="app-header disney-navy-bar px-4 flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(244, 213, 134, 0.16); border: 1px solid rgba(244, 213, 134, 0.45);">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#F4D586" aria-hidden="true">
@@ -227,7 +240,7 @@
     </header>
 
     <!-- Scrollable Mobile Content Area -->
-    <main id="app-main" class="flex-1 min-h-0 overflow-y-auto app-scroll px-4 pt-3 pb-8 space-y-4 relative">
+    <main id="app-main" class="flex-1 min-h-0 overflow-y-auto app-scroll main-top-pad px-4 pb-8 space-y-4 relative">
 
       <!-- ==================== HERO CARD (Shared on Login & Home) ==================== -->
       <div id="hero-wrapper">
