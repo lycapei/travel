@@ -32,7 +32,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #0D1F4B;
+      background-color: #0D1F4B;
       color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
@@ -46,15 +46,56 @@
       overflow: hidden;
     }
 
+    /* Fix iOS Home Screen standalone PWA portrait bottom gap (100dvh -> 100vh) */
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, .mobile-shell {
+        height: 100vh;
+      }
+      .status-bar-cap {
+        min-height: 6px;
+      }
+    }
+
     @media (min-width: 640px) {
       html, body {
-        background: var(--background);
+        background-color: var(--background);
       }
       .mobile-shell {
         height: calc(100dvh - 3rem);
         border-radius: 32px;
         box-shadow: 0 24px 64px -16px rgba(13, 31, 75, 0.25);
       }
+    }
+
+    .status-bar-cap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background-color: #0D1F4B;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .status-bar-spacer {
+      height: env(safe-area-inset-top, 0px);
+      background-color: #0D1F4B;
+      flex-shrink: 0;
+    }
+
+    .app-header {
+      height: 60px;
+      opacity: 1;
+      overflow: hidden;
+      transition: height 220ms ease, opacity 180ms ease;
+      will-change: height, opacity;
+    }
+
+    .app-header.is-hidden {
+      height: 0;
+      opacity: 0;
+      box-shadow: none;
     }
 
     .app-scroll {
@@ -71,7 +112,8 @@
     }
 
     .disney-navy-bar {
-      background: linear-gradient(135deg, #0D1F4B 0%, #193875 100%);
+      background-color: #0D1F4B;
+      background-image: linear-gradient(135deg, #0D1F4B 0%, #193875 100%);
       color: #FFFFFF;
     }
 
@@ -122,12 +164,8 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .safe-top {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);
-    }
-
     .safe-bottom {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
     }
 
     @keyframes twinkle {
@@ -144,13 +182,19 @@
     .arc-pulse { animation: arcGlow 3s ease-in-out infinite; }
   </style>
 </head>
-<body class="bg-[var(--background)] antialiased m-0 p-0 sm:py-6 sm:px-4">
+<body class="sm:bg-[var(--background)] antialiased m-0 p-0 sm:py-6 sm:px-4">
+
+  <!-- Solid Fixed iOS Status Bar Plate (removes iOS 26/27 top blur & keeps clock crisp white) -->
+  <div class="status-bar-cap sm:hidden" aria-hidden="true"></div>
 
   <!-- Pure Mobile App Shell -->
   <div class="mobile-shell phone-canvas sm:border sm:border-[#D8CEBC] overflow-hidden flex flex-col relative">
 
-    <!-- Fixed Disney Nautical Top Bar -->
-    <header class="shrink-0 z-20 disney-navy-bar px-4 pb-3 safe-top flex items-center justify-between gap-2 shadow-sm">
+    <!-- Status Bar Safe Area Spacer -->
+    <div class="status-bar-spacer sm:hidden" aria-hidden="true"></div>
+
+    <!-- Collapsible Disney Nautical Top Bar (hides on scroll down, reveals on scroll up) -->
+    <header id="app-header" class="app-header shrink-0 z-20 disney-navy-bar px-4 flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(244, 213, 134, 0.16); border: 1px solid rgba(244, 213, 134, 0.45);">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#F4D586" aria-hidden="true">
@@ -726,7 +770,7 @@
     </main>
 
     <!-- Fixed Bottom Navigation Dock (Shown after Auth) -->
-    <nav id="bottom-nav" class="hidden shrink-0 z-20 px-3 pt-2 safe-bottom border-t border-[#E4D9C4] grid grid-cols-4 gap-1" style="background: rgba(255, 252, 245, 0.96); backdrop-filter: blur(10px);">
+    <nav id="bottom-nav" class="hidden shrink-0 z-20 px-3 pt-2 safe-bottom border-t border-[#E4D9C4] grid grid-cols-4 gap-1" style="background-color: #FFFCF5;">
       <button data-tab="home" onclick="switchTab('home')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="6.2" cy="8.9" r="3.25" />
@@ -2148,6 +2192,8 @@
         }
       });
       if (tab === 'home') requestAnimationFrame(() => resizeFireworks());
+      const hdr = document.getElementById('app-header');
+      if (hdr) hdr.classList.remove('is-hidden');
       const mainEl = document.getElementById('app-main');
       if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2746,6 +2792,38 @@
     setCountdownTarget('flight');
     setInterval(updateCountdown, 1000);
     window.addEventListener('resize', resizeFireworks);
+
+    // Modern auto-hiding top header (hide on scroll down, reveal on scroll up)
+    (function setupAutoHideHeader() {
+      const mainEl = document.getElementById('app-main');
+      const hdr = document.getElementById('app-header');
+      if (!mainEl || !hdr) return;
+      let lastTop = 0;
+      let lockUntil = 0;
+      mainEl.addEventListener('scroll', () => {
+        const st = Math.max(0, mainEl.scrollTop);
+        const now = performance.now();
+        if (st <= 12) {
+          hdr.classList.remove('is-hidden');
+          lastTop = st;
+          return;
+        }
+        if (now < lockUntil) {
+          lastTop = st;
+          return;
+        }
+        const delta = st - lastTop;
+        const nearBottom = st + mainEl.clientHeight >= mainEl.scrollHeight - 24;
+        if (delta > 8 && st > 44 && !hdr.classList.contains('is-hidden')) {
+          hdr.classList.add('is-hidden');
+          lockUntil = now + 260;
+        } else if (delta < -10 && !nearBottom && hdr.classList.contains('is-hidden')) {
+          hdr.classList.remove('is-hidden');
+          lockUntil = now + 260;
+        }
+        lastTop = st;
+      }, { passive: true });
+    })();
 
     requestAnimationFrame(() => {
       resizeFireworks();
