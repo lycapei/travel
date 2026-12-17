@@ -6,10 +6,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Disney 2027" />
+  <meta name="apple-mobile-web-app-title" content="探險號 2027" />
   <meta name="theme-color" content="#0D1F4B" />
   <title>新加坡 × 迪士尼探險號 2027</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230D1F4B'/%3E%3Ccircle cx='19' cy='24' r='9' fill='%23F4D586'/%3E%3Ccircle cx='45' cy='24' r='9' fill='%23F4D586'/%3E%3Ccircle cx='32' cy='38' r='14' fill='%23F4D586'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="image/favicon-2027-disney-adventure.png" />
+  <link rel="apple-touch-icon" href="image/favicon-2027-disney-adventure.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="image/favicon-2027-disney-adventure.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -492,7 +494,7 @@
           <!-- Companions & Recent Expenses -->
           <div class="warm-card rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold text-[#162442]">同行分組 & 最新記帳</h3>
+              <h3 class="text-xs font-bold text-[#162442]">同行夥伴 & 最新記帳</h3>
               <button onclick="openSheet('expense')" class="text-xs font-semibold px-3 py-1 rounded-full text-white" style="background: #17336B;">
                 + 記一筆
               </button>
@@ -560,16 +562,38 @@
           </div>
 
           <div id="exp-view-split" class="hidden space-y-3">
-            <div class="warm-card rounded-3xl p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
+            <!-- Card 1: Transfer Settlement with Household Wallet Mode -->
+            <div class="warm-card rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-bold">最少轉帳結算建議</h3>
-                <span class="text-xs muted-ink">自動抵銷墊付</span>
+                <div class="inline-flex rounded-full p-0.5 text-xs soft-tint-box">
+                  <button id="settle-mode-hh" onclick="setSettleMode(true)" class="px-2.5 py-0.5 rounded-full font-semibold text-white" style="background:#17336B;">家庭錢包</button>
+                  <button id="settle-mode-ind" onclick="setSettleMode(false)" class="px-2.5 py-0.5 rounded-full font-medium muted-ink">10 人個人</button>
+                </div>
               </div>
+              <label id="parents-split-row" class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box text-xs cursor-pointer">
+                <span class="font-medium text-[#162442]">爸媽旅費由佩冠家 & 姊姊家平分請客</span>
+                <input id="parents-split-toggle" type="checkbox" onchange="toggleParentsSplit(this.checked)" class="w-4 h-4 accent-[#17336B]" />
+              </label>
               <div id="exp-settlement-list" class="space-y-2"></div>
             </div>
 
+            <!-- Card 2: Exact 10-Person Spending Breakdown -->
+            <div class="warm-card rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">✦ 個人花費精準統計</h3>
+                <span class="text-xs muted-ink">含大人與小孩</span>
+              </div>
+              <div id="exp-household-summary" class="grid grid-cols-3 gap-2"></div>
+              <div id="exp-person-spending" class="space-y-1.5 pt-1"></div>
+            </div>
+
+            <!-- Card 3: Net Balances (Paid - Owed) -->
             <div class="warm-card rounded-3xl p-4 space-y-2.5">
-              <h3 class="text-sm font-bold">各房收支淨額</h3>
+              <div class="flex items-center justify-between">
+                <h3 id="exp-balances-title" class="text-sm font-bold">各家庭收支淨額</h3>
+                <span class="text-xs muted-ink">實付 − 應付</span>
+              </div>
               <div id="exp-member-balances" class="space-y-2"></div>
             </div>
           </div>
@@ -748,6 +772,7 @@
       addDoc,
       updateDoc,
       deleteDoc,
+      deleteField,
       onSnapshot,
       writeBatch,
       serverTimestamp
@@ -841,10 +866,25 @@
 
     const ROOM_BADGE_STYLES = [
       { bg: '#E8F0FC', fg: '#19346B', dot: '#2B59B4' },
+      { bg: '#E4F3F7', fg: '#195E73', dot: '#2B8FA8' },
       { bg: '#FAF0D7', fg: '#8C6318', dot: '#D49F32' },
       { bg: '#FCEAED', fg: '#9C223B', dot: '#D94B65' },
+      { bg: '#F2E8FC', fg: '#5F2E91', dot: '#8B5CF6' },
       { bg: '#EBF5EE', fg: '#256341', dot: '#3A9A65' }
     ];
+
+    const DEFAULT_MEMBERS = ['佩', '冠', '軒仔', '阿公', '阿嬤', '姊姊', '姊夫', '阿比', '芙仔', '阿鬆'];
+    const HOUSEHOLD_MAP = {
+      '佩': '佩＆冠家', '冠': '佩＆冠家', '軒仔': '佩＆冠家',
+      '姊姊': '姊＆姊夫家', '姊夫': '姊＆姊夫家', '阿比': '姊＆姊夫家', '芙仔': '姊＆姊夫家', '阿鬆': '姊＆姊夫家',
+      '阿公': '爸媽', '阿嬤': '爸媽'
+    };
+    const HOUSEHOLD_ORDER = ['佩＆冠家', '姊＆姊夫家', '爸媽'];
+    const HOUSEHOLD_STYLES = {
+      '佩＆冠家': { bg: '#E8F0FC', fg: '#19346B', dot: '#2B59B4' },
+      '姊＆姊夫家': { bg: '#FCEAED', fg: '#9C223B', dot: '#D94B65' },
+      '爸媽': { bg: '#FAF0D7', fg: '#8C6318', dot: '#D49F32' }
+    };
 
     // ==================== APP STATE ====================
     let currentUser = null;
@@ -861,6 +901,10 @@
     let activeDay = 2;
     let expenseSubView = 'ledger';
     let activeExpFilter = '全部';
+    let editingExpenseId = null;
+    let settleByHousehold = true;
+    let splitParentsBetweenSisters = false;
+    let expModalSplitMode = 'equal';
 
     function esc(v) {
       return String(v ?? '')
@@ -880,11 +924,15 @@
     }
 
     function getRates() {
-      return tripData?.rates || { TWD: 1, SGD: 24.2, USD: 32.5 };
+      return tripData?.rates || { TWD: 1, SGD: 24.2, USD: 33.05 };
     }
 
     function getRooms() {
-      return (tripData?.rooms && tripData.rooms.length) ? tripData.rooms : ['Pei 家', '爸媽房', '姊姊家'];
+      return (tripData?.rooms && tripData.rooms.length) ? tripData.rooms : DEFAULT_MEMBERS;
+    }
+
+    function getHousehold(name) {
+      return HOUSEHOLD_MAP[name] || name;
     }
 
     function getTravelerCount() {
@@ -902,6 +950,41 @@
 
     function catPillStyle(cat) {
       return CAT_STYLES[cat] || 'background:#F0EAE0; color:#4A5568;';
+    }
+
+    function hasCustomSplit(e) {
+      return e && e.splitAmounts && typeof e.splitAmounts === 'object' && Object.keys(e.splitAmounts).length > 0;
+    }
+
+    function getExpenseSharesTWD(e) {
+      const shares = {};
+      const rates = getRates();
+      const rate = rates[e.currency] || 1;
+      if (hasCustomSplit(e)) {
+        Object.entries(e.splitAmounts).forEach(([person, val]) => {
+          shares[person] = (e.currency === 'TWD') ? Number(val || 0) : Math.round(Number(val || 0) * rate);
+        });
+        return shares;
+      }
+      const sp = e.split || [];
+      const totalTwd = toTWD(e.amount, e.currency);
+      const each = totalTwd / Math.max(1, sp.length);
+      sp.forEach((person) => { shares[person] = each; });
+      return shares;
+    }
+
+    function formatSplitLabel(e) {
+      const sp = e.split || [];
+      if (hasCustomSplit(e)) {
+        return `${sp.length} 人個別金額`;
+      }
+      if (sp.length === 1) {
+        return sp[0] === e.payer ? `${esc(sp[0])} 自付` : `${esc(sp[0])} 負擔`;
+      }
+      if (sp.length <= 2) {
+        return `${sp.map(esc).join('、')} 均分`;
+      }
+      return `${sp.length} 人均分`;
     }
 
     // ==================== VIEW GATE SWITCHING ====================
@@ -1105,24 +1188,24 @@
     });
 
     // ==================== ADMIN SEED / BOOTSTRAP ====================
-    async function writeSeedPayload(payload) {
+    async function writeSeedPayload(payload, replaceExisting = false) {
       if (!currentUser) return;
       const uid = currentUser.uid;
       const uName = (currentUser.displayName || currentUser.email?.split('@')[0] || '管理員').slice(0, 60);
-      const batch = writeBatch(db);
       const ts = serverTimestamp();
 
       const t = payload.trip;
-      batch.set(doc(db, 'trips', TRIP_ID), {
-        ownerId: uid,
+      const tripRef = doc(db, 'trips', TRIP_ID);
+      const tripSnap = await getDoc(tripRef);
+      const tripFields = {
         title: String(t.title || '新加坡 × 迪士尼探險號').slice(0, 100),
-        dateRange: String(t.dateRange || '2027/01/24 – 01/30 · 10 人同行 (3 房)').slice(0, 60),
-        rooms: (t.rooms && t.rooms.length ? t.rooms : ['Pei 家', '爸媽房', '姊姊家']).slice(0, 10),
-        totalTravelers: Number(t.totalTravelers) || 10,
+        dateRange: String(t.dateRange || '2027/01/24 – 01/30 · 10 人家族旅').slice(0, 60),
+        rooms: (t.rooms && t.rooms.length ? t.rooms : DEFAULT_MEMBERS).slice(0, 10),
+        totalTravelers: Math.trunc(Number(t.totalTravelers) || 10),
         rates: {
           TWD: Number(t.rates?.TWD) || 1,
           SGD: Number(t.rates?.SGD) || 24.2,
-          USD: Number(t.rates?.USD) || 32.5
+          USD: Number(t.rates?.USD) || 33.05
         },
         boardingInfo: {
           reservationNos: String(t.boardingInfo?.reservationNos || '').slice(0, 160),
@@ -1135,30 +1218,50 @@
           flightBookingRefs: String(t.boardingInfo?.flightBookingRefs || '').slice(0, 160),
           hotelNote: String(t.boardingInfo?.hotelNote || '').slice(0, 200)
         },
-        createdAt: ts,
         updatedAt: ts
-      });
+      };
 
-      // Commit trip doc first so subcollection tripExists(tripId) checks pass cleanly
-      await batch.commit();
+      if (tripSnap.exists()) {
+        await updateDoc(tripRef, tripFields);
+      } else {
+        await setDoc(tripRef, { ...tripFields, ownerId: uid, createdAt: ts });
+      }
+
+      if (replaceExisting) {
+        const delBatch = writeBatch(db);
+        for (const colName of ['itinerary', 'expenses', 'checklist']) {
+          const qs = await getDocs(collection(db, 'trips', TRIP_ID, colName));
+          qs.docs.forEach((d) => delBatch.delete(d.ref));
+        }
+        await delBatch.commit();
+      }
 
       const batch2 = writeBatch(db);
       for (const inv of (payload.invites || [])) {
         const em = String(inv.email || '').trim().toLowerCase();
         if (!em) continue;
-        batch2.set(doc(db, 'trips', TRIP_ID, 'invites', em), {
-          email: em,
-          label: String(inv.label || em.split('@')[0]).slice(0, 60),
-          room: String(inv.room || 'Pei 家').slice(0, 40),
-          addedBy: uid,
-          createdAt: ts
-        });
+        const invRef = doc(db, 'trips', TRIP_ID, 'invites', em);
+        const invSnap = await getDoc(invRef);
+        if (invSnap.exists()) {
+          batch2.update(invRef, {
+            label: String(inv.label || em.split('@')[0]).slice(0, 60),
+            room: String(inv.room || '佩').slice(0, 40)
+          });
+        } else {
+          batch2.set(invRef, {
+            email: em,
+            label: String(inv.label || em.split('@')[0]).slice(0, 60),
+            room: String(inv.room || '佩').slice(0, 40),
+            addedBy: uid,
+            createdAt: ts
+          });
+        }
       }
 
       for (const it of (payload.itinerary || [])) {
         const ref = doc(collection(db, 'trips', TRIP_ID, 'itinerary'));
         batch2.set(ref, {
-          day: Number(it.day) || 1,
+          day: Math.trunc(Number(it.day) || 1),
           time: String(it.time || '09:00').slice(0, 10),
           title: String(it.title || '').slice(0, 120),
           cat: it.cat || '郵輪',
@@ -1172,20 +1275,29 @@
 
       for (const ex of (payload.expenses || [])) {
         const ref = doc(collection(db, 'trips', TRIP_ID, 'expenses'));
-        batch2.set(ref, {
+        const splitArr = Array.from(new Set(ex.split || ['佩'])).slice(0, 10);
+        const exDoc = {
           date: String(ex.date || '行前').slice(0, 20),
           title: String(ex.title || '').slice(0, 120),
           cat: ex.cat || '其他',
           amount: Number(ex.amount) || 1,
           currency: ex.currency || 'TWD',
-          payer: String(ex.payer || 'Pei 家').slice(0, 40),
-          split: Array.from(new Set(ex.split || ['Pei 家'])).slice(0, 10),
+          payer: String(ex.payer || '佩').slice(0, 40),
+          split: splitArr,
           note: String(ex.note || '').slice(0, 300),
           createdBy: uid,
           createdByName: uName,
           createdAt: ts,
           updatedAt: ts
-        });
+        };
+        if (ex.splitAmounts && typeof ex.splitAmounts === 'object') {
+          const cleanMap = {};
+          splitArr.forEach((m) => {
+            if (m in ex.splitAmounts) cleanMap[m] = Number(ex.splitAmounts[m]) || 0;
+          });
+          if (Object.keys(cleanMap).length) exDoc.splitAmounts = cleanMap;
+        }
+        batch2.set(ref, exDoc);
       }
 
       (payload.checklist || []).forEach((ck, idx) => {
@@ -1205,35 +1317,43 @@
       await batch2.commit();
     }
 
-    async function importSeedJson() {
-      const raw = document.getElementById('seed-json-input').value.trim();
-      const status = document.getElementById('seed-status');
-      const btn = document.getElementById('seed-import-btn');
-      status.classList.remove('hidden');
+    async function importSeedJson(replaceExisting = false) {
+      const inputEl = document.getElementById(replaceExisting ? 'reimport-json-input' : 'seed-json-input');
+      const status = document.getElementById(replaceExisting ? 'reimport-status' : 'seed-status');
+      const btn = document.getElementById(replaceExisting ? 'reimport-btn' : 'seed-import-btn');
+      const raw = (inputEl?.value || '').trim();
+      if (status) status.classList.remove('hidden');
 
       let payload;
       try {
         payload = JSON.parse(raw);
         if (!payload || !payload.trip) throw new Error('JSON 缺少 trip 欄位');
       } catch (e) {
-        status.style.color = '#9C223B';
-        status.textContent = 'JSON 格式有誤：' + e.message;
+        if (status) {
+          status.style.color = '#9C223B';
+          status.textContent = 'JSON 格式有誤：' + e.message;
+        }
         return;
       }
 
-      btn.disabled = true;
-      status.style.color = '#19346B';
-      status.textContent = '正在寫入 Firestore…';
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.style.color = '#19346B';
+        status.textContent = replaceExisting ? '正在覆蓋並同步至 Firestore…' : '正在寫入 Firestore…';
+      }
       try {
-        await writeSeedPayload(payload);
+        await writeSeedPayload(payload, replaceExisting);
+        closeSheet();
         showToast('✦ 旅程資料已安全寫入 Firestore！');
         await loadAuthorizedSession(currentUser);
       } catch (err) {
         handleFirestoreError(err, OperationType.WRITE, `trips/${TRIP_ID}`);
-        status.style.color = '#9C223B';
-        status.textContent = '寫入失敗：' + (err?.message || err);
+        if (status) {
+          status.style.color = '#9C223B';
+          status.textContent = '寫入失敗：' + (err?.message || err);
+        }
       } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1247,7 +1367,7 @@
           trip: {
             title: '新加坡 × 迪士尼探險號',
             dateRange: '2027/01/24 – 01/30',
-            rooms: ['Pei 家', '爸媽房', '姊姊家'],
+            rooms: DEFAULT_MEMBERS,
             totalTravelers: 10,
             rates: { TWD: 1, SGD: 24.2, USD: 32.5 },
             boardingInfo: {
@@ -1313,7 +1433,7 @@
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box">
               <div class="min-w-0">
                 <div class="text-xs font-semibold truncate">${esc(e.title)}</div>
-                <div class="text-xs muted-ink">${esc(e.payer)} 先付 · ${e.split.length === 1 ? esc(e.split[0]) + ' 自付' : e.split.length + ' 房均分'}</div>
+                <div class="text-xs muted-ink">${esc(e.payer)} 先付 · ${formatSplitLabel(e)}</div>
               </div>
               <div class="text-right shrink-0 font-mono tabular-nums">
                 <div class="text-xs font-bold">${esc(e.currency)} ${Number(e.amount).toLocaleString()}</div>
@@ -1389,14 +1509,34 @@
         : '<div class="warm-card rounded-2xl p-5 text-center text-xs muted-ink">這一天還沒有行程，點右上「+ 新增行程」一起安排吧！</div>';
     }
 
+    function setSettleMode(byHH) {
+      settleByHousehold = byHH;
+      const btnHH = document.getElementById('settle-mode-hh');
+      const btnInd = document.getElementById('settle-mode-ind');
+      if (byHH) {
+        btnHH.style.background = '#17336B'; btnHH.style.color = '#FFFFFF'; btnHH.style.fontWeight = '600';
+        btnInd.style.background = 'transparent'; btnInd.style.color = '#5A6A88'; btnInd.style.fontWeight = '500';
+      } else {
+        btnInd.style.background = '#17336B'; btnInd.style.color = '#FFFFFF'; btnInd.style.fontWeight = '600';
+        btnHH.style.background = 'transparent'; btnHH.style.color = '#5A6A88'; btnHH.style.fontWeight = '500';
+      }
+      document.getElementById('parents-split-row').classList.toggle('hidden', !byHH);
+      renderExpenses();
+    }
+
+    function toggleParentsSplit(checked) {
+      splitParentsBetweenSisters = Boolean(checked);
+      renderExpenses();
+    }
+
     function renderExpenses() {
       const total = expenses.reduce((s, e) => s + toTWD(e.amount, e.currency), 0);
       const travelers = getTravelerCount();
-      const rooms = getRooms();
+      const members = getRooms();
       const rates = getRates();
 
       document.getElementById('exp-hero-total').textContent = fmtTWD(total);
-      document.getElementById('exp-hero-sub').textContent = `每人平均 ${fmtTWD(total / travelers)} · ${travelers} 人 (${rooms.length} 房)`;
+      document.getElementById('exp-hero-sub').textContent = `每人平均 ${fmtTWD(total / travelers)} · 共 ${travelers} 人`;
       document.getElementById('exp-rates-bar').innerHTML = `<span>SGD ≈ ${rates.SGD} TWD</span><span>USD ≈ ${rates.USD} TWD</span>`;
 
       const cats = ['全部', '郵輪', '交通', '住宿', '餐飲', '購物', '其他'];
@@ -1411,46 +1551,120 @@
       const filtered = activeExpFilter === '全部' ? expenses : expenses.filter((e) => e.cat === activeExpFilter);
       document.getElementById('exp-ledger-list').innerHTML = filtered.length
         ? filtered.slice().reverse().map((e) => {
-            const canDel = isAdminUser || e.createdBy === currentUser?.uid;
+            const canEdit = isAdminUser || e.createdBy === currentUser?.uid;
+            const customBreakdown = hasCustomSplit(e)
+              ? `<div class="mt-2 pt-2 border-t border-[#EFE6D6] flex flex-wrap gap-1.5">${
+                  (e.split || []).map((person) => {
+                    const amt = e.splitAmounts[person];
+                    if (amt === undefined) return '';
+                    return `<span class="px-2 py-0.5 rounded-lg text-xs font-mono" style="background:#F6F0E4; color:#364666;">${esc(person)} ${Number(amt).toLocaleString()}</span>`;
+                  }).join('')
+                }</div>`
+              : '';
             return `
-              <div class="warm-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-medium" style="${catPillStyle(e.cat)}">${esc(e.cat)}</span>
-                    <span class="text-xs muted-ink">${esc(e.date)}</span>
+              <div class="warm-card rounded-2xl p-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-xs font-medium" style="${catPillStyle(e.cat)}">${esc(e.cat)}</span>
+                      <span class="text-xs muted-ink">${esc(e.date)}</span>
+                    </div>
+                    <div class="mt-1 text-sm font-bold truncate">${esc(e.title)}</div>
+                    <div class="mt-0.5 text-xs muted-ink">${esc(e.payer)} 先付 · ${formatSplitLabel(e)}</div>
+                    ${e.note ? `<div class="mt-0.5 text-xs muted-ink truncate">✦ ${esc(e.note)}</div>` : ''}
                   </div>
-                  <div class="mt-1 text-sm font-bold truncate">${esc(e.title)}</div>
-                  <div class="mt-0.5 text-xs muted-ink">${esc(e.payer)} 先付 · ${e.split.length === 1 ? esc(e.split[0]) + ' 自付' : e.split.length + ' 房均分'}</div>
-                  ${e.note ? `<div class="mt-0.5 text-xs muted-ink truncate">✦ ${esc(e.note)}</div>` : ''}
-                </div>
-                <div class="text-right shrink-0 font-mono tabular-nums flex flex-col items-end">
-                  <div class="flex items-center gap-1.5">
-                    <div class="text-sm font-bold text-[#162442]">${esc(e.currency)} ${Number(e.amount).toLocaleString()}</div>
-                    ${canDel ? `<button onclick="deleteExpenseItem('${esc(e.id)}')" class="text-xs muted-ink hover:text-[#9C223B]" title="刪除">✕</button>` : ''}
+                  <div class="text-right shrink-0 font-mono tabular-nums flex flex-col items-end">
+                    <div class="flex items-center gap-1.5">
+                      <div class="text-sm font-bold text-[#162442]">${esc(e.currency)} ${Number(e.amount).toLocaleString()}</div>
+                      ${canEdit ? `<button onclick="editExpenseItem('${esc(e.id)}')" class="text-xs muted-ink hover:text-[#17336B]" title="編輯">✎</button><button onclick="deleteExpenseItem('${esc(e.id)}')" class="text-xs muted-ink hover:text-[#9C223B]" title="刪除">✕</button>` : ''}
+                    </div>
+                    ${e.currency !== 'TWD' ? `<div class="text-xs muted-ink">≈ ${fmtTWD(toTWD(e.amount, e.currency))}</div>` : ''}
                   </div>
-                  ${e.currency !== 'TWD' ? `<div class="text-xs muted-ink">≈ ${fmtTWD(toTWD(e.amount, e.currency))}</div>` : ''}
                 </div>
+                ${customBreakdown}
               </div>
             `;
           }).join('')
         : '<div class="warm-card rounded-2xl p-5 text-center text-xs muted-ink">這個分類目前還沒有花費紀錄</div>';
 
-      // Split settlement by rooms
-      const balances = {};
-      rooms.forEach((m) => { balances[m] = 0; });
+      // Exact per-person paid, owed (spending), and net balance
+      const personPaid = {};
+      const personOwed = {};
+      const personBal = {};
+      members.forEach((m) => { personPaid[m] = 0; personOwed[m] = 0; personBal[m] = 0; });
+
       expenses.forEach((e) => {
         const twd = toTWD(e.amount, e.currency);
-        if (!(e.payer in balances)) balances[e.payer] = 0;
-        balances[e.payer] += twd;
-        const share = twd / Math.max(1, (e.split || []).length);
-        (e.split || []).forEach((m) => {
-          if (!(m in balances)) balances[m] = 0;
-          balances[m] -= share;
+        if (!(e.payer in personPaid)) { personPaid[e.payer] = 0; personOwed[e.payer] = 0; personBal[e.payer] = 0; }
+        personPaid[e.payer] += twd;
+        personBal[e.payer] += twd;
+        const shares = getExpenseSharesTWD(e);
+        Object.entries(shares).forEach(([m, share]) => {
+          if (!(m in personOwed)) { personPaid[m] = 0; personOwed[m] = 0; personBal[m] = 0; }
+          personOwed[m] += share;
+          personBal[m] -= share;
         });
       });
 
+      // Household aggregates
+      const hhPaid = {}, hhOwed = {}, hhBal = {};
+      HOUSEHOLD_ORDER.forEach((h) => { hhPaid[h] = 0; hhOwed[h] = 0; hhBal[h] = 0; });
+      Object.keys(personBal).forEach((m) => {
+        const h = getHousehold(m);
+        if (!(h in hhBal)) { hhPaid[h] = 0; hhOwed[h] = 0; hhBal[h] = 0; }
+        hhPaid[h] += personPaid[m] || 0;
+        hhOwed[h] += personOwed[m] || 0;
+        hhBal[h] += personBal[m] || 0;
+      });
+
+      // Card 2: Household subtotals + 10-person exact spending breakdown
+      document.getElementById('exp-household-summary').innerHTML = HOUSEHOLD_ORDER.map((h) => {
+        const st = HOUSEHOLD_STYLES[h] || { bg: '#F6F0E4', fg: '#162442' };
+        return `
+          <div class="rounded-2xl p-2.5 text-center" style="background:${st.bg}; color:${st.fg};">
+            <div class="text-xs font-semibold truncate">${esc(h)}</div>
+            <div class="mt-0.5 text-xs font-mono font-bold tabular-nums">${fmtTWD(hhOwed[h] || 0)}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('exp-person-spending').innerHTML = Object.keys(personOwed).map((name) => {
+        const h = getHousehold(name);
+        const st = HOUSEHOLD_STYLES[h] || { bg: '#F0EAE0', fg: '#4A5568' };
+        const paid = personPaid[name] || 0;
+        const owed = personOwed[name] || 0;
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[#EFE6D6] last:border-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-[#162442]">${esc(name)}</span>
+              <span class="px-1.5 py-0.5 rounded-md text-xs" style="background:${st.bg}; color:${st.fg};">${esc(h)}</span>
+              ${paid > 0 ? `<span class="muted-ink truncate">已付 ${Math.round(paid).toLocaleString()}</span>` : ''}
+            </div>
+            <span class="font-mono font-bold tabular-nums text-[#162442] shrink-0">${fmtTWD(owed)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Card 1 & 3: Transfer calculation (Household Wallets vs 10 Individuals)
+      let activeBalances = {};
+      if (settleByHousehold) {
+        Object.entries(hhBal).forEach(([h, v]) => { activeBalances[h] = v; });
+        if (splitParentsBetweenSisters && ('爸媽' in activeBalances)) {
+          const parentsBal = activeBalances['爸媽'];
+          activeBalances['佩＆冠家'] = (activeBalances['佩＆冠家'] || 0) + parentsBal / 2;
+          activeBalances['姊＆姊夫家'] = (activeBalances['姊＆姊夫家'] || 0) + parentsBal / 2;
+          activeBalances['爸媽'] = 0;
+        }
+        document.getElementById('exp-balances-title').textContent = splitParentsBetweenSisters
+          ? '各家庭收支淨額（含平分爸媽）'
+          : '各家庭收支淨額';
+      } else {
+        activeBalances = { ...personBal };
+        document.getElementById('exp-balances-title').textContent = '10 人個人收支淨額';
+      }
+
       const debtors = [], creditors = [];
-      Object.entries(balances).forEach(([name, bal]) => {
+      Object.entries(activeBalances).forEach(([name, bal]) => {
         if (bal < -1) debtors.push({ name, amt: -bal });
         else if (bal > 1) creditors.push({ name, amt: bal });
       });
@@ -1479,13 +1693,13 @@
               <span class="font-mono font-bold" style="color:#9C223B;">${fmtTWD(t.amt)}</span>
             </div>
           `).join('')
-        : '<div class="text-xs muted-ink">目前各房帳目已完全結清 ✦</div>';
+        : '<div class="text-xs muted-ink">目前帳目已完全結清 ✦</div>';
 
-      document.getElementById('exp-member-balances').innerHTML = Object.entries(balances).map(([name, bal]) => `
+      document.getElementById('exp-member-balances').innerHTML = Object.entries(activeBalances).map(([name, bal]) => `
         <div class="flex items-center justify-between text-xs py-1.5 border-b border-[#EFE6D6] last:border-0">
           <span class="font-semibold">${esc(name)}</span>
-          <span class="font-mono font-bold" style="color:${bal >= 0 ? '#1E7A4C' : '#C22E47'};">
-            ${bal >= 0 ? '+' : '-'}${fmtTWD(Math.abs(bal))}
+          <span class="font-mono font-bold" style="color:${Math.abs(bal) < 1 ? '#5A6A88' : (bal > 0 ? '#1E7A4C' : '#C22E47')};">
+            ${Math.abs(bal) < 1 ? '已結清' : ((bal > 0 ? '+' : '-') + fmtTWD(Math.abs(bal)))}
           </span>
         </div>
       `).join('');
@@ -1591,36 +1805,112 @@
       }
     }
 
+    function editExpenseItem(id) {
+      editingExpenseId = id;
+      openSheet('expense');
+    }
+
     async function submitExpense() {
       if (!currentUser) return;
       const title = document.getElementById('in-exp-title').value.trim();
-      const amount = parseFloat(document.getElementById('in-exp-amt').value);
+      let amount = parseFloat(document.getElementById('in-exp-amt').value);
       const currency = document.getElementById('in-exp-cur').value;
       const cat = document.getElementById('in-exp-cat').value;
       const payer = document.getElementById('in-exp-payer').value;
       const date = document.getElementById('in-exp-date').value.trim() || '1/26';
       const note = document.getElementById('in-exp-note').value.trim().slice(0, 300);
-      const split = Array.from(document.querySelectorAll('input[name="in-exp-split"]:checked')).map((el) => el.value);
 
       if (!title) { showToast('請輸入消費項目'); return; }
-      if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) { showToast('請輸入正確金額'); return; }
-      if (!split.length) { showToast('請至少勾選 1 個分攤房別'); return; }
+
+      let split = [];
+      let splitAmounts = null;
+
+      if (expModalSplitMode === 'custom') {
+        const inputs = Array.from(document.querySelectorAll('input[data-custom-member]'));
+        const map = {};
+        let customSum = 0;
+        for (const el of inputs) {
+          const raw = el.value.trim();
+          if (!raw) continue;
+          const v = parseFloat(raw);
+          if (!Number.isFinite(v) || v < 0 || v > 10000000) {
+            showToast(`${el.dataset.customMember} 的金額格式不正確`);
+            return;
+          }
+          if (v > 0) {
+            const memberKey = String(el.dataset.customMember || '').slice(0, 40);
+            const rounded = Math.round(v * 100) / 100;
+            map[memberKey] = rounded;
+            customSum += rounded;
+          }
+        }
+        split = Object.keys(map).slice(0, 10);
+        if (!split.length) { showToast('請至少填入 1 位成員的金額'); return; }
+        customSum = Math.round(customSum * 100) / 100;
+        if (!Number.isFinite(amount) || amount <= 0) {
+          amount = customSum;
+        }
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
+          showToast('請輸入正確總金額');
+          return;
+        }
+        if (Math.abs(customSum - amount) > 0.05) {
+          const diff = Math.round((amount - customSum) * 100) / 100;
+          showToast(`每人加總 (${customSum}) 與總金額 (${amount}) 差 ${diff}`);
+          return;
+        }
+        splitAmounts = {};
+        split.forEach((k) => { splitAmounts[k] = map[k]; });
+      } else {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
+          showToast('請輸入正確金額');
+          return;
+        }
+        split = Array.from(document.querySelectorAll('input[name="in-exp-split"]:checked'))
+          .map((el) => el.value.slice(0, 40));
+        split = Array.from(new Set(split)).slice(0, 10);
+        if (!split.length) { showToast('請至少勾選 1 位分攤成員'); return; }
+      }
+
+      const fields = {
+        date: date.slice(0, 20),
+        title: title.slice(0, 120),
+        cat,
+        amount: Math.round(amount * 100) / 100,
+        currency,
+        payer: payer.slice(0, 40),
+        split,
+        note,
+        updatedAt: serverTimestamp()
+      };
+      if (splitAmounts) {
+        fields.splitAmounts = splitAmounts;
+      } else if (editingExpenseId) {
+        fields.splitAmounts = deleteField();
+      }
+
+      if (editingExpenseId) {
+        const id = editingExpenseId;
+        const path = `trips/${TRIP_ID}/expenses/${id}`;
+        try {
+          await updateDoc(doc(db, 'trips', TRIP_ID, 'expenses', id), fields);
+          editingExpenseId = null;
+          closeSheet();
+          showToast('✦ 已更新花費並重算分帳');
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, path);
+          showToast('更新失敗，請檢查欄位或權限');
+        }
+        return;
+      }
 
       const path = `trips/${TRIP_ID}/expenses`;
       try {
         await addDoc(collection(db, 'trips', TRIP_ID, 'expenses'), {
-          date: date.slice(0, 20),
-          title: title.slice(0, 120),
-          cat,
-          amount,
-          currency,
-          payer: payer.slice(0, 40),
-          split: Array.from(new Set(split)).slice(0, 10),
-          note,
+          ...fields,
           createdBy: currentUser.uid,
           createdByName: (currentUser.displayName || currentUser.email?.split('@')[0] || '同行者').slice(0, 60),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
+          createdAt: serverTimestamp()
         });
         closeSheet();
         switchTab('expenses');
@@ -1657,7 +1947,7 @@
       const path = `trips/${TRIP_ID}/itinerary`;
       try {
         await addDoc(collection(db, 'trips', TRIP_ID, 'itinerary'), {
-          day: Number(activeDay),
+          day: Math.trunc(Number(activeDay)),
           time: time.slice(0, 10),
           title: title.slice(0, 120),
           cat,
@@ -1774,10 +2064,16 @@
       const hotelNote = document.getElementById('in-info-hotel').value.trim().slice(0, 200);
       const resNos = document.getElementById('in-info-res').value.trim().slice(0, 160);
       const staterooms = document.getElementById('in-info-rooms').value.trim().slice(0, 160);
+      const rawMembers = (document.getElementById('in-info-members')?.value || '')
+        .split(/[,，、\s]+/)
+        .map((s) => s.trim().slice(0, 40))
+        .filter(Boolean);
+      const nextRooms = Array.from(new Set(rawMembers)).slice(0, 10);
 
       const path = `trips/${TRIP_ID}`;
       try {
         await updateDoc(doc(db, 'trips', TRIP_ID), {
+          rooms: nextRooms.length ? nextRooms : getRooms(),
           rates: { TWD: 1, SGD: sgd, USD: usd },
           boardingInfo: {
             ...tripData.boardingInfo,
@@ -1788,7 +2084,7 @@
           updatedAt: serverTimestamp()
         });
         closeSheet();
-        showToast('✦ 已更新旅程資訊與匯率');
+        showToast('✦ 已更新旅程資訊、成員與匯率');
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, path);
         showToast('更新失敗');
@@ -1840,37 +2136,150 @@
       });
     }
 
+    function setExpModalSplitMode(mode) {
+      expModalSplitMode = (mode === 'custom') ? 'custom' : 'equal';
+      const eqBtn = document.getElementById('exp-mode-equal');
+      const cuBtn = document.getElementById('exp-mode-custom');
+      const eqBox = document.getElementById('exp-split-equal-box');
+      const cuBox = document.getElementById('exp-split-custom-box');
+      if (!eqBtn || !cuBtn || !eqBox || !cuBox) return;
+
+      if (expModalSplitMode === 'equal') {
+        eqBtn.style.background = '#17336B'; eqBtn.style.color = '#FFFFFF'; eqBtn.style.fontWeight = '600';
+        cuBtn.style.background = 'transparent'; cuBtn.style.color = '#5A6A88'; cuBtn.style.fontWeight = '500';
+        eqBox.classList.remove('hidden');
+        cuBox.classList.add('hidden');
+      } else {
+        cuBtn.style.background = '#17336B'; cuBtn.style.color = '#FFFFFF'; cuBtn.style.fontWeight = '600';
+        eqBtn.style.background = 'transparent'; eqBtn.style.color = '#5A6A88'; eqBtn.style.fontWeight = '500';
+        eqBox.classList.add('hidden');
+        cuBox.classList.remove('hidden');
+        updateCustomSplitSum();
+      }
+    }
+
+    function applySplitPreset(preset) {
+      const presets = {
+        all: null,
+        adults: ['佩', '冠', '阿公', '阿嬤', '姊姊', '姊夫'],
+        pei: ['佩', '冠', '軒仔'],
+        sis: ['姊姊', '姊夫', '阿比', '芙仔', '阿鬆'],
+        parents: ['阿公', '阿嬤'],
+        none: []
+      };
+      const target = presets[preset];
+      document.querySelectorAll('input[name="in-exp-split"]').forEach((c) => {
+        if (preset === 'all') c.checked = true;
+        else c.checked = Array.isArray(target) && target.includes(c.value);
+      });
+    }
+
+    function fillEqualCustomSplit() {
+      const amt = parseFloat(document.getElementById('in-exp-amt')?.value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showToast('請先輸入上方總金額');
+        return;
+      }
+      const checked = Array.from(document.querySelectorAll('input[name="in-exp-split"]:checked')).map((el) => el.value);
+      const inputs = Array.from(document.querySelectorAll('input[data-custom-member]'));
+      const activeInputs = checked.length
+        ? inputs.filter((el) => checked.includes(el.dataset.customMember))
+        : inputs;
+      if (!activeInputs.length) return;
+
+      inputs.forEach((el) => { el.value = ''; });
+      const cur = document.getElementById('in-exp-cur')?.value || 'TWD';
+      const isIntCur = cur === 'TWD';
+      const n = activeInputs.length;
+      let assigned = 0;
+      activeInputs.forEach((el, idx) => {
+        let share;
+        if (idx === n - 1) {
+          share = Math.round((amt - assigned) * 100) / 100;
+        } else {
+          share = isIntCur ? Math.floor(amt / n) : Math.round((amt / n) * 100) / 100;
+          assigned += share;
+        }
+        el.value = share > 0 ? String(share) : '';
+      });
+      updateCustomSplitSum();
+    }
+
+    function updateCustomSplitSum() {
+      const sumEl = document.getElementById('exp-custom-sum');
+      if (!sumEl) return;
+      const amt = parseFloat(document.getElementById('in-exp-amt')?.value);
+      const inputs = Array.from(document.querySelectorAll('input[data-custom-member]'));
+      let sum = 0;
+      let count = 0;
+      inputs.forEach((el) => {
+        const v = parseFloat(el.value);
+        if (Number.isFinite(v) && v > 0) {
+          sum += v;
+          count++;
+        }
+      });
+      sum = Math.round(sum * 100) / 100;
+      if (!Number.isFinite(amt) || amt <= 0) {
+        sumEl.style.color = '#19346B';
+        sumEl.textContent = count > 0
+          ? `已填 ${count} 人 · 合計 ${sum.toLocaleString()}（將自動帶入總金額）`
+          : '輸入每人金額，未填總金額時會自動加總';
+        return;
+      }
+      const diff = Math.round((amt - sum) * 100) / 100;
+      if (Math.abs(diff) <= 0.05 && count > 0) {
+        sumEl.style.color = '#1E7A4C';
+        sumEl.textContent = `✓ 加總符合 ${sum.toLocaleString()}（${count} 人）`;
+      } else {
+        sumEl.style.color = '#C22E47';
+        const hint = diff > 0 ? `還差 +${diff.toLocaleString()}` : `超出 ${Math.abs(diff).toLocaleString()}`;
+        sumEl.textContent = `目前加總 ${sum.toLocaleString()} / 目標 ${amt.toLocaleString()}（${hint}）`;
+      }
+    }
+
     function openSheet(type) {
       const title = document.getElementById('sheet-title');
       const body = document.getElementById('sheet-body');
       const rooms = getRooms();
 
       if (type === 'expense') {
-        title.textContent = '✦ 記一筆新花費';
+        const existing = editingExpenseId ? expenses.find((x) => x.id === editingExpenseId) : null;
+        title.textContent = existing ? '✦ 編輯這筆花費' : '✦ 記一筆新花費';
         const curDayObj = DAY_META.find((d) => d.day === activeDay);
+        const defDate = existing ? existing.date : (curDayObj ? curDayObj.date : '1/26');
+        const defCur = existing ? existing.currency : 'SGD';
+        const defCat = existing ? existing.cat : '餐飲';
+        const defPayer = existing ? existing.payer : rooms[0];
+        const defSplit = existing ? (existing.split || []) : rooms;
+        const defCustom = (existing && hasCustomSplit(existing)) ? existing.splitAmounts : {};
+        expModalSplitMode = (existing && hasCustomSplit(existing)) ? 'custom' : 'equal';
+        const payerOptions = Array.from(new Set([...rooms, defPayer]));
+        const splitOptions = Array.from(new Set([...rooms, ...defSplit, ...Object.keys(defCustom)]));
+
         body.innerHTML = `
           <div class="space-y-3">
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
                 <label class="block muted-ink mb-1">消費項目</label>
-                <input id="in-exp-title" type="text" placeholder="例：老巴剎沙嗲 / Grab 車資" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+                <input id="in-exp-title" type="text" value="${esc(existing?.title || '')}" placeholder="例：老巴剎沙嗲 / Grab 車資" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
               </div>
               <div>
                 <label class="block muted-ink mb-1">日期</label>
-                <input id="in-exp-date" type="text" value="${curDayObj ? curDayObj.date : '1/26'}" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+                <input id="in-exp-date" type="text" value="${esc(defDate)}" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block muted-ink mb-1">金額</label>
-                <input id="in-exp-amt" type="number" step="0.01" placeholder="0" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+                <label class="block muted-ink mb-1">總金額</label>
+                <input id="in-exp-amt" type="number" step="0.01" oninput="updateCustomSplitSum()" value="${existing ? esc(existing.amount) : ''}" placeholder="0" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
               </div>
               <div>
                 <label class="block muted-ink mb-1">幣別</label>
                 <select id="in-exp-cur" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
-                  <option value="SGD">SGD 新幣 (市區)</option>
-                  <option value="USD">USD 美金 (船上)</option>
-                  <option value="TWD">TWD 台幣</option>
+                  <option value="SGD" ${defCur === 'SGD' ? 'selected' : ''}>SGD 新幣 (市區)</option>
+                  <option value="USD" ${defCur === 'USD' ? 'selected' : ''}>USD 美金 (船上)</option>
+                  <option value="TWD" ${defCur === 'TWD' ? 'selected' : ''}>TWD 台幣</option>
                 </select>
               </div>
             </div>
@@ -1878,41 +2287,72 @@
               <div>
                 <label class="block muted-ink mb-1">分類</label>
                 <select id="in-exp-cat" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
-                  <option value="餐飲">餐飲</option>
-                  <option value="郵輪">郵輪</option>
-                  <option value="交通">交通</option>
-                  <option value="住宿">住宿</option>
-                  <option value="購物">購物</option>
-                  <option value="其他">其他</option>
+                  ${['餐飲', '郵輪', '交通', '住宿', '購物', '其他'].map((c) => `<option value="${c}" ${defCat === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label class="block muted-ink mb-1">先墊付的房別</label>
+                <label class="block muted-ink mb-1">先墊付的人</label>
                 <select id="in-exp-payer" class="w-full px-3 py-2.5 rounded-xl soft-tint-box">
-                  ${rooms.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+                  ${payerOptions.map((m) => `<option value="${esc(m)}" ${defPayer === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
                 </select>
               </div>
             </div>
-            <div>
-              <label class="block muted-ink mb-1">分攤房別（可複選）</label>
-              <div class="flex flex-wrap gap-2">
-                ${rooms.map((m) => `
-                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl soft-tint-box cursor-pointer">
-                    <input type="checkbox" name="in-exp-split" value="${esc(m)}" checked class="accent-[#17336B]" />
-                    <span>${esc(m)}</span>
-                  </label>
-                `).join('')}
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="muted-ink">分攤方式</label>
+                <div class="inline-flex rounded-full p-0.5 text-xs" style="background: #EFE7D8;">
+                  <button type="button" id="exp-mode-equal" onclick="setExpModalSplitMode('equal')" class="px-2.5 py-1 rounded-full transition">均分</button>
+                  <button type="button" id="exp-mode-custom" onclick="setExpModalSplitMode('custom')" class="px-2.5 py-1 rounded-full transition">自訂每人金額</button>
+                </div>
+              </div>
+
+              <div id="exp-split-equal-box" class="space-y-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applySplitPreset('all')" class="px-2 py-0.5 rounded-full text-xs font-medium" style="background:#E8F0FC; color:#19346B;">全員10人</button>
+                  <button type="button" onclick="applySplitPreset('adults')" class="px-2 py-0.5 rounded-full text-xs font-medium" style="background:#EFE7D8; color:#4A5568;">大人6人</button>
+                  <button type="button" onclick="applySplitPreset('pei')" class="px-2 py-0.5 rounded-full text-xs font-medium" style="background:#E8F0FC; color:#19346B;">佩＆冠家</button>
+                  <button type="button" onclick="applySplitPreset('sis')" class="px-2 py-0.5 rounded-full text-xs font-medium" style="background:#FCEAED; color:#9C223B;">姊＆姊夫家</button>
+                  <button type="button" onclick="applySplitPreset('parents')" class="px-2 py-0.5 rounded-full text-xs font-medium" style="background:#FAF0D7; color:#8C6318;">爸媽</button>
+                  <button type="button" onclick="applySplitPreset('none')" class="px-2 py-0.5 rounded-full text-xs muted-ink">清除</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${splitOptions.map((m) => `
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl soft-tint-box cursor-pointer">
+                      <input type="checkbox" name="in-exp-split" value="${esc(m)}" ${defSplit.includes(m) ? 'checked' : ''} class="accent-[#17336B]" />
+                      <span>${esc(m)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div id="exp-split-custom-box" class="hidden space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="exp-custom-sum" class="font-medium"></span>
+                  <button type="button" onclick="fillEqualCustomSplit()" class="shrink-0 px-2 py-0.5 rounded-full font-medium" style="background:#E8F0FC; color:#19346B;">均分填入</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${splitOptions.map((m) => {
+                    const preVal = (m in defCustom && defCustom[m] > 0) ? defCustom[m] : '';
+                    return `
+                      <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl soft-tint-box">
+                        <span class="font-medium text-xs shrink-0">${esc(m)}</span>
+                        <input type="number" step="0.01" min="0" data-custom-member="${esc(m)}" oninput="updateCustomSplitSum()" value="${esc(preVal)}" placeholder="0" class="w-20 text-right bg-transparent font-mono text-xs focus:outline-none" />
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
               </div>
             </div>
             <div>
               <label class="block muted-ink mb-1">備註（選填）</label>
-              <input id="in-exp-note" type="text" placeholder="例：含小費或刷哪張卡" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+              <input id="in-exp-note" type="text" value="${esc(existing?.note || '')}" placeholder="例：含小費或刷哪張卡" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
             </div>
             <button onclick="submitExpense()" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: linear-gradient(135deg, #9C223B, #C93852);">
-              ✦ 儲存並即時同步分帳
+              ${existing ? '✦ 儲存修改並重算分帳' : '✦ 儲存並即時同步分帳'}
             </button>
           </div>
         `;
+        setExpModalSplitMode(expModalSplitMode);
       } else if (type === 'itinerary') {
         title.textContent = `✦ 新增至 Day ${activeDay} 行程`;
         body.innerHTML = `
@@ -1973,9 +2413,13 @@
       } else if (type === 'editInfo') {
         const b = tripData?.boardingInfo || {};
         const r = getRates();
-        title.textContent = '✦ 編輯登船／住宿資訊與匯率';
+        title.textContent = '✦ 編輯成員／登船資訊與匯率';
         body.innerHTML = `
           <div class="space-y-3">
+            <div>
+              <label class="block muted-ink mb-1">記帳成員名單（逗號分隔）</label>
+              <input id="in-info-members" type="text" value="${esc(rooms.join(', '))}" class="w-full px-3 py-2 rounded-xl soft-tint-box" />
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block muted-ink mb-1">SGD 匯率 (TWD)</label>
@@ -2000,6 +2444,18 @@
             </div>
             <button onclick="submitEditInfo()" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: #17336B;">
               ✦ 儲存更新
+            </button>
+          </div>
+        `;
+      } else if (type === 'reimport') {
+        title.textContent = '✦ 管理員重新匯入初始 JSON';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <p class="muted-ink leading-relaxed">貼上新版 <code>disney_seed_data.json</code> 可一鍵覆蓋更新成員名單、花費、行程與行前清單（白名單會同步更新）：</p>
+            <textarea id="reimport-json-input" rows="6" placeholder='貼上 JSON 內容（以 {"trip": ...} 開頭）' class="w-full p-3 rounded-2xl soft-tint-box font-mono text-xs"></textarea>
+            <div id="reimport-status" class="hidden text-xs font-medium"></div>
+            <button id="reimport-btn" onclick="importSeedJson(true)" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: linear-gradient(135deg, #10234C, #24488A);">
+              ✦ 覆蓋匯入至 Firestore
             </button>
           </div>
         `;
@@ -2034,6 +2490,7 @@
                 </span>
               </div>
             </div>
+            ${isAdminUser ? `<button onclick="openSheet('reimport')" class="w-full py-2.5 rounded-xl font-semibold soft-tint-box text-[#162442]">管理員：重新匯入初始 JSON</button>` : ''}
             <button onclick="handleSignOut()" class="w-full py-2.5 rounded-xl font-bold text-[#9C223B]" style="background:#FCEAED;">
               登出 / 切換 Google 帳號
             </button>
@@ -2043,7 +2500,10 @@
       document.getElementById('sheet-backdrop').classList.remove('hidden');
     }
 
-    function closeSheet() { document.getElementById('sheet-backdrop').classList.add('hidden'); }
+    function closeSheet() {
+      editingExpenseId = null;
+      document.getElementById('sheet-backdrop').classList.add('hidden');
+    }
 
     async function copyShareUrl() {
       const val = document.getElementById('share-url-input').value;
@@ -2214,10 +2674,17 @@
       selectDay,
       setExpenseSubView,
       setExpFilter,
+      setSettleMode,
+      toggleParentsSplit,
+      setExpModalSplitMode,
+      applySplitPreset,
+      fillEqualCustomSplit,
+      updateCustomSplitSum,
       openSheet,
       closeSheet,
       copyShareUrl,
       toggleCheck,
+      editExpenseItem,
       submitExpense,
       deleteExpenseItem,
       submitItinerary,
