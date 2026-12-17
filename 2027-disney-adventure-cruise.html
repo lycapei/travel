@@ -29,8 +29,10 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
-      background: var(--background);
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0D1F4B;
       color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
@@ -39,15 +41,25 @@
       width: 100%;
       max-width: 430px;
       margin: 0 auto;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     @media (min-width: 640px) {
+      html, body {
+        background: var(--background);
+      }
       .mobile-shell {
-        min-height: calc(100vh - 3rem);
+        height: calc(100dvh - 3rem);
         border-radius: 32px;
         box-shadow: 0 24px 64px -16px rgba(13, 31, 75, 0.25);
       }
+    }
+
+    .app-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
 
     .phone-canvas {
@@ -110,8 +122,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    .safe-top {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);
+    }
+
     .safe-bottom {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
     }
 
     @keyframes twinkle {
@@ -133,8 +149,8 @@
   <!-- Pure Mobile App Shell -->
   <div class="mobile-shell phone-canvas sm:border sm:border-[#D8CEBC] overflow-hidden flex flex-col relative">
 
-    <!-- Rich Disney Nautical Top Bar -->
-    <header class="sticky top-0 z-20 disney-navy-bar px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+    <!-- Fixed Disney Nautical Top Bar -->
+    <header class="shrink-0 z-20 disney-navy-bar px-4 pb-3 safe-top flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(244, 213, 134, 0.16); border: 1px solid rgba(244, 213, 134, 0.45);">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#F4D586" aria-hidden="true">
@@ -160,14 +176,14 @@
           </svg>
           <span>分享</span>
         </button>
-        <button id="hdr-user-btn" onclick="openSheet('account')" class="hidden w-8 h-8 rounded-full overflow-hidden border border-[#F4D586]/60 bg-white/15 flex items-center justify-center text-xs font-bold text-white" title="帳號設定">
+        <button id="hdr-user-btn" onclick="openSheet('account')" class="hidden w-9 h-9 rounded-full overflow-hidden border border-[#F4D586]/60 bg-white/15 flex items-center justify-center text-xs font-bold text-white shrink-0" title="帳號設定">
           <span id="hdr-user-initial">U</span>
         </button>
       </div>
     </header>
 
     <!-- Scrollable Mobile Content Area -->
-    <main class="flex-1 px-4 pt-3 pb-24 space-y-4 relative">
+    <main id="app-main" class="flex-1 min-h-0 overflow-y-auto app-scroll px-4 pt-3 pb-8 space-y-4 relative">
 
       <!-- ==================== HERO CARD (Shared on Login & Home) ==================== -->
       <div id="hero-wrapper">
@@ -709,8 +725,8 @@
 
     </main>
 
-    <!-- Sticky Bottom Navigation Dock (Shown after Auth) -->
-    <nav id="bottom-nav" class="hidden sticky bottom-0 z-20 px-3 pt-2 safe-bottom border-t border-[#E4D9C4] grid grid-cols-4 gap-1" style="background: rgba(255, 252, 245, 0.94); backdrop-filter: blur(10px);">
+    <!-- Fixed Bottom Navigation Dock (Shown after Auth) -->
+    <nav id="bottom-nav" class="hidden shrink-0 z-20 px-3 pt-2 safe-bottom border-t border-[#E4D9C4] grid grid-cols-4 gap-1" style="background: rgba(255, 252, 245, 0.96); backdrop-filter: blur(10px);">
       <button data-tab="home" onclick="switchTab('home')" class="mob-tab flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 text-xs transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="6.2" cy="8.9" r="3.25" />
@@ -752,7 +768,7 @@
     </div>
 
     <!-- Subtle Toast Notification -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold text-white shadow-lg" style="background: rgba(13, 31, 75, 0.94);"></div>
+    <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold text-white shadow-lg" style="top: calc(env(safe-area-inset-top, 0px) + 4.5rem); background: rgba(13, 31, 75, 0.94);"></div>
 
   </div>
 
@@ -2132,7 +2148,8 @@
         }
       });
       if (tab === 'home') requestAnimationFrame(() => resizeFireworks());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const mainEl = document.getElementById('app-main');
+      if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function jumpToDay(day) {
