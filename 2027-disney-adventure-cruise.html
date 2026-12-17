@@ -865,13 +865,32 @@
     };
 
     const ROOM_BADGE_STYLES = [
-      { bg: '#E8F0FC', fg: '#19346B', dot: '#2B59B4' },
-      { bg: '#E4F3F7', fg: '#195E73', dot: '#2B8FA8' },
-      { bg: '#FAF0D7', fg: '#8C6318', dot: '#D49F32' },
-      { bg: '#FCEAED', fg: '#9C223B', dot: '#D94B65' },
-      { bg: '#F2E8FC', fg: '#5F2E91', dot: '#8B5CF6' },
-      { bg: '#EBF5EE', fg: '#256341', dot: '#3A9A65' }
+      { bg: '#FDECF4', fg: '#A32663', dot: '#E8639D' }, // 佩：櫻花粉
+      { bg: '#E3F4F6', fg: '#175E6B', dot: '#1E8E9E' }, // 冠：海灣青
+      { bg: '#FBF1D4', fg: '#8C6210', dot: '#D99B1E' }, // 軒仔：暖陽金
+      { bg: '#E8EFFC', fg: '#19346B', dot: '#2948A8' }, // 阿公：皇家藍
+      { bg: '#FCE8EA', fg: '#9E2235', dot: '#D64050' }, // 阿嬤：珊瑚紅
+      { bg: '#FEF0E2', fg: '#A34812', dot: '#E37422' }, // 姊姊：焦糖橘
+      { bg: '#E6F5EE', fg: '#1E6B48', dot: '#289462' }, // 姊夫：翡翠綠
+      { bg: '#E6F3FE', fg: '#145896', dot: '#3298EC' }, // 阿比：晴空藍
+      { bg: '#F2E8FC', fg: '#5F2E91', dot: '#8B5CF6' }, // 芙仔：薰衣草紫
+      { bg: '#EFF5E1', fg: '#4D611B', dot: '#789426' }  // 阿鬆：橄欖綠
     ];
+    const MEMBER_BADGE_MAP = {
+      '佩': ROOM_BADGE_STYLES[0],
+      '冠': ROOM_BADGE_STYLES[1],
+      '軒仔': ROOM_BADGE_STYLES[2],
+      '阿公': ROOM_BADGE_STYLES[3],
+      '阿嬤': ROOM_BADGE_STYLES[4],
+      '姊姊': ROOM_BADGE_STYLES[5],
+      '姊夫': ROOM_BADGE_STYLES[6],
+      '阿比': ROOM_BADGE_STYLES[7],
+      '芙仔': ROOM_BADGE_STYLES[8],
+      '阿鬆': ROOM_BADGE_STYLES[9]
+    };
+    function getMemberBadgeStyle(name, idx = 0) {
+      return MEMBER_BADGE_MAP[name] || ROOM_BADGE_STYLES[idx % ROOM_BADGE_STYLES.length];
+    }
 
     const DEFAULT_MEMBERS = ['佩', '冠', '軒仔', '阿公', '阿嬤', '姊姊', '姊夫', '阿比', '芙仔', '阿鬆'];
     const HOUSEHOLD_MAP = {
@@ -1423,7 +1442,7 @@
 
       const rooms = getRooms();
       document.getElementById('home-rooms-pills').innerHTML = rooms.map((r, i) => {
-        const st = ROOM_BADGE_STYLES[i % ROOM_BADGE_STYLES.length];
+        const st = getMemberBadgeStyle(r, i);
         return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium" style="background:${st.bg}; color:${st.fg};"><span class="w-2 h-2 rounded-full" style="background:${st.dot};"></span>${esc(r)}</span>`;
       }).join('');
 
@@ -1628,14 +1647,16 @@
         `;
       }).join('');
 
-      document.getElementById('exp-person-spending').innerHTML = Object.keys(personOwed).map((name) => {
+      document.getElementById('exp-person-spending').innerHTML = Object.keys(personOwed).map((name, idx) => {
         const h = getHousehold(name);
         const st = HOUSEHOLD_STYLES[h] || { bg: '#F0EAE0', fg: '#4A5568' };
+        const mSt = getMemberBadgeStyle(name, idx);
         const paid = personPaid[name] || 0;
         const owed = personOwed[name] || 0;
         return `
           <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[#EFE6D6] last:border-0">
             <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${mSt.dot};"></span>
               <span class="font-bold text-[#162442]">${esc(name)}</span>
               <span class="px-1.5 py-0.5 rounded-md text-xs" style="background:${st.bg}; color:${st.fg};">${esc(h)}</span>
               ${paid > 0 ? `<span class="muted-ink truncate">已付 ${Math.round(paid).toLocaleString()}</span>` : ''}
