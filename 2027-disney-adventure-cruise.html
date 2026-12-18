@@ -1035,7 +1035,7 @@
 
     // ==================== 51 CHARACTER BADGES & 6 CATEGORY BADGES ====================
     const ICON_SERIES = [
-      { id: 'all', label: '全部 (51)' },
+      { id: 'all', label: '全部 (54)' },
       { id: 'toystory', label: '玩具總動員' },
       { id: 'mickey', label: '米奇家族' },
       { id: 'marvel', label: '漫威' },
@@ -1721,6 +1721,44 @@
           <path d="M40 7 L29 14 L35 20 L40 16 Z" fill="#E87AB5"/>
           <ellipse cx="20" cy="34" rx="14" ry="11" fill="#8BC4F5"/>
           <ellipse cx="20" cy="17.5" rx="5.5" ry="4" fill="#183A80"/>
+        </svg>`
+      },
+      {
+        id: 'nemo', series: 'cute', name: '尼莫', sub: '亮橘・白黑小丑魚紋',
+        svg: `<svg viewBox="0 0 40 40" class="w-full h-full rounded-full overflow-hidden block">
+          <rect x="0" y="0" width="40" height="40" fill="#F46A1F"/>
+          <path d="M10.5 0 Q14.5 20 10.5 40" fill="none" stroke="#1B212C" stroke-width="7.2"/>
+          <path d="M10.5 0 Q14.5 20 10.5 40" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+          <path d="M27.5 0 Q23.5 20 27.5 40" fill="none" stroke="#1B212C" stroke-width="7"/>
+          <path d="M27.5 0 Q23.5 20 27.5 40" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+          <path d="M25.5 14 Q29.5 20 25.5 26" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="34.5" cy="20" r="3" fill="#FF9248"/>
+          <circle cx="5.2" cy="18.5" r="2.2" fill="#1B212C"/>
+          <circle cx="5.8" cy="17.8" r="0.7" fill="#FFFFFF"/>
+        </svg>`
+      },
+      {
+        id: 'dory', series: 'cute', name: '多莉', sub: '寶藍・黑弧紋亮黃尾',
+        svg: `<svg viewBox="0 0 40 40" class="w-full h-full rounded-full overflow-hidden block">
+          <rect x="0" y="0" width="40" height="40" fill="#1A5FD9"/>
+          <path d="M0 9 Q20 2 40 9 V22 Q20 14 0 22 Z" fill="#171E2C"/>
+          <ellipse cx="20" cy="14.5" rx="9" ry="4.5" fill="#1A5FD9"/>
+          <path d="M0 28.5 Q20 24.5 40 28.5 V40 H0 Z" fill="#171E2C"/>
+          <path d="M0 30.8 Q20 27 40 30.8 V40 H0 Z" fill="#FAD234"/>
+        </svg>`
+      },
+      {
+        id: 'crush', series: 'cute', name: '龜龜', sub: '草綠・六角龜殼紋',
+        svg: `<svg viewBox="0 0 40 40" class="w-full h-full rounded-full overflow-hidden block">
+          <rect x="0" y="0" width="40" height="40" fill="#4BAE46"/>
+          <polygon points="20,6 28,11 28,20 20,25 12,20 12,11" fill="#2E7D34"/>
+          <polygon points="20,6 12,11 4,6 4,0 20,0" fill="#3A9440"/>
+          <polygon points="20,6 28,11 36,6 36,0 20,0" fill="#3A9440"/>
+          <polygon points="12,11 12,20 4,24 0,18 4,6" fill="#3A9440"/>
+          <polygon points="28,11 28,20 36,24 40,18 36,6" fill="#3A9440"/>
+          <path d="M20 0 V6 M20 6 L12 11 L12 20 L20 25 L28 20 L28 11 Z M12 11 L4 6 M28 11 L36 6 M12 20 L4 24 M28 20 L36 24 M20 25 V30" fill="none" stroke="#8FE074" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M0 29.5 Q20 25.5 40 29.5 V40 H0 Z" fill="#F2DC8A"/>
+          <path d="M0 34.5 Q20 32.5 40 34.5" fill="none" stroke="#D9BE64" stroke-width="1.3"/>
         </svg>`
       }
     ];
@@ -4237,7 +4275,7 @@
                 <div class="text-xs muted-ink truncate">${esc(curIcon.sub)} · 點下方立即更換</div>
               </div>
             </div>
-            <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#F4E6C3; color:#142B5E;">51 款</span>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#F4E6C3; color:#142B5E;">54 款</span>
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
