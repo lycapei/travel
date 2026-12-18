@@ -221,11 +221,11 @@
             <h1 id="hdr-title" class="text-sm font-semibold tracking-tight text-white truncate">新加坡 × 迪士尼探險號</h1>
             <span class="gold-text text-xs">✦</span>
           </div>
-          <p id="hdr-sub" class="text-xs text-white/75 truncate">2027/01/24 – 01/30 · 家族旅程</p>
+          <p id="hdr-sub" class="text-xs text-white/75 truncate">2027/01/24 – 01/30</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-3 shrink-0">
         <button id="sg-clock-pill" type="button" onclick="openSheet('sgTime')" title="新加坡 / 船上標準時間 (UTC+8)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono font-semibold text-white transition active:scale-95" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(244, 213, 134, 0.36);">
           <span aria-hidden="true">🇸🇬</span>
           <span id="sg-clock-time" class="tabular-nums">--:--</span>
@@ -1782,7 +1782,7 @@
     function renderAll() {
       if (tripData) {
         document.getElementById('hdr-title').textContent = tripData.title || '新加坡 × 迪士尼探險號';
-        document.getElementById('hdr-sub').textContent = tripData.dateRange || '2027/01/24 – 01/30';
+        document.getElementById('hdr-sub').textContent = String(tripData.dateRange || '2027/01/24 – 01/30').split('·')[0].trim();
       }
       renderHome();
       renderItinerary();
