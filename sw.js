@@ -1,4 +1,4 @@
-const CACHE_NAME = 'disney-2027-v1';
+const CACHE_NAME = 'disney-2027-v2';
 const CORE_ASSETS = [
   './2027-disney-adventure-cruise.html',
   './image/favicon-2027-disney-adventure.png',
