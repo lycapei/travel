@@ -1,4 +1,4 @@
-const CACHE_NAME = 'disney-2027-v2';
+const CACHE_NAME = 'disney-2027-v3';
 const CORE_ASSETS = [
   './2027-disney-adventure-cruise.html',
   './image/favicon-2027-disney-adventure.png',
@@ -58,9 +58,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first + background refresh for Firebase SDK ESM chunks & local images/assets
+  // Cache-first + background refresh for Firebase SDK ESM chunks, hotel photos & local assets
   if (
-    url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/') ||
+    (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) ||
+    url.hostname === 'wwhotels.eme-devops.com' ||
     (url.origin === self.location.origin && url.pathname.includes('/image/'))
   ) {
     event.respondWith(
