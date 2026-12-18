@@ -700,7 +700,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-[#162442]">行前資訊與清單</h2>
-              <p class="text-xs muted-ink">船票憑證、住宿指南與待辦清單</p>
+              <p class="text-xs muted-ink">船票機票飯店預訂、住宿指南與待辦清單</p>
             </div>
             <button id="admin-edit-info-btn" onclick="openSheet('editInfo')" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold soft-tint-box text-[#162442]">
               編輯資訊
@@ -710,7 +710,7 @@
           <!-- 3-Tab Segmented Switcher (Matching Expenses Tab) -->
           <div class="grid grid-cols-3 p-1 rounded-2xl warm-card text-xs">
             <button id="info-seg-tickets" onclick="setInfoSubView('tickets')" class="py-1.5 rounded-xl font-semibold transition-colors">
-              票證總覽
+              預訂資訊
             </button>
             <button id="info-seg-hotel" onclick="setInfoSubView('hotel')" class="py-1.5 rounded-xl font-medium transition-colors muted-ink">
               住宿指南
@@ -751,29 +751,34 @@
               </div>
             </div>
 
-            <!-- Starlux Flight Card (Pure Flight Info, No Duplicate Hotel Line) -->
-            <div class="warm-card rounded-3xl p-4 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm">✈️ 星宇航空航班</span>
-                <span id="info-flight-badge" class="px-2.5 py-0.5 rounded-full font-mono font-semibold" style="background: #E8F0FC; color: #19346B;">—</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <div class="p-2.5 rounded-2xl soft-tint-box">
-                  <div class="muted-ink">去程</div>
-                  <div id="info-flight-out" class="font-mono font-bold mt-0.5">—</div>
+            <!-- Starlux Flight Card (Unified Disney Navy Header) -->
+            <div class="warm-card rounded-3xl overflow-hidden text-xs">
+              <div class="disney-navy-bar px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="gold-text text-sm">✦</span>
+                  <span class="text-xs font-semibold text-white">星宇航空航班資訊</span>
                 </div>
-                <div class="p-2.5 rounded-2xl soft-tint-box">
-                  <div class="muted-ink">回程</div>
-                  <div id="info-flight-ret" class="font-mono font-bold mt-0.5">—</div>
-                </div>
+                <span id="info-flight-badge" class="text-xs font-mono gold-text">—</span>
               </div>
-              <div class="pt-1 muted-ink">
-                訂位代號：<span id="info-flight-refs" class="font-mono font-semibold text-[#162442]">—</span>
+              <div class="p-4 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="p-2.5 rounded-2xl soft-tint-box">
+                    <div class="muted-ink">去程</div>
+                    <div id="info-flight-out" class="font-mono font-bold mt-0.5">—</div>
+                  </div>
+                  <div class="p-2.5 rounded-2xl soft-tint-box">
+                    <div class="muted-ink">回程</div>
+                    <div id="info-flight-ret" class="font-mono font-bold mt-0.5">—</div>
+                  </div>
+                </div>
+                <div class="pt-0.5 muted-ink">
+                  訂位代號：<span id="info-flight-refs" class="font-mono font-semibold text-[#162442]">—</span>
+                </div>
               </div>
             </div>
 
-            <!-- Compact Singapore Hotel Quick Ticket (Links to Full Hotel Guide Tab) -->
-            <div id="info-hotel-quick-card" class="hidden warm-card rounded-3xl p-4 space-y-2.5 text-xs"></div>
+            <!-- Compact Singapore Hotel Quick Ticket (Unified Disney Navy Header) -->
+            <div id="info-hotel-quick-card" class="hidden warm-card rounded-3xl overflow-hidden text-xs"></div>
           </div>
 
           <!-- SUB-VIEW 2: DEDICATED SINGAPORE HOTEL GUIDE -->
@@ -3151,34 +3156,36 @@
       if (quickCard) {
         quickCard.classList.remove('hidden');
         quickCard.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm text-[#162442]">🏨 ${esc(h.nameZh)}</div>
-              <div class="muted-ink mt-0.5">${esc(h.name)} · ${esc(h.totalNights)} 晚 · ${esc(h.totalRooms)} 間房</div>
+          <div class="disney-navy-bar px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="gold-text text-sm shrink-0">✦</span>
+              <span class="text-xs font-semibold text-white truncate">${esc(h.nameZh)} · ${esc(h.name)}</span>
             </div>
-            <span class="shrink-0 px-2.5 py-0.5 rounded-full font-semibold" style="background:#EBF5EE; color:#1E6B45;">現場付 SGD</span>
+            <span class="text-xs font-mono gold-text shrink-0">${esc(h.totalNights)} 晚 · ${esc(h.totalRooms)} 房</span>
           </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box">
-            <div class="min-w-0">
-              <div class="font-medium text-[#162442] truncate">📍 ${esc(h.address)}</div>
-              <div class="text-[11px] muted-ink mt-0.5">入住 ${esc(h.checkIn)} · 退房 ${esc(h.checkOut)}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="copyPlainText('${esc(h.address)}', '已複製飯店地址（可貼給 Grab 司機） ✦')" class="px-2 py-1 rounded-lg font-semibold bg-[#FFFDF8] border border-[#E7DEC9] text-[#162442]">複製</button>
-              <a href="${esc(h.mapsUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg font-semibold text-white" style="background:#17336B;">地圖 ↗</a>
-            </div>
-          </div>
-          <div class="space-y-1.5">
-            ${bookings.map((b) => `
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F6F1E6]">
-                <span class="font-mono text-[#162442] truncate">${esc(b.dates.replace('2027/', ''))}（${esc(b.nights)}晚）</span>
-                <button type="button" onclick="copyPlainText('${esc(b.refNo)}', '已複製預訂編號 ${esc(b.refNo)} ✦')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 font-mono font-semibold text-[#19346B]"><span>${esc(b.refNo)}</span><span>⧉</span></button>
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box">
+              <div class="min-w-0">
+                <div class="font-medium text-[#162442] truncate">📍 ${esc(h.address)}</div>
+                <div class="text-[11px] muted-ink mt-0.5">入住 ${esc(h.checkIn)} · 退房 ${esc(h.checkOut)} · <span class="font-semibold" style="color:#1E6B45;">現場付 SGD</span></div>
               </div>
-            `).join('')}
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="copyPlainText('${esc(h.address)}', '已複製飯店地址（可貼給 Grab 司機） ✦')" class="px-2 py-1 rounded-lg font-semibold bg-[#FFFDF8] border border-[#E7DEC9] text-[#162442]">複製</button>
+                <a href="${esc(h.mapsUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg font-semibold text-white" style="background:#17336B;">地圖 ↗</a>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${bookings.map((b) => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F6F1E6]">
+                  <span class="font-mono text-[#162442] whitespace-nowrap">${esc(b.dates.replace('2027/', '').replace(/\s*\([^)]*\)/g, '').replace(/\s*–\s*/g, '–'))}（${esc(b.nights)}晚）</span>
+                  <button type="button" onclick="copyPlainText('${esc(b.refNo)}', '已複製預訂編號 ${esc(b.refNo)} ✦')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 font-mono font-semibold text-[#19346B]"><span>${esc(b.refNo)}</span><span>⧉</span></button>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" onclick="setInfoSubView('hotel')" class="w-full py-2 rounded-2xl font-semibold text-center text-[#19346B]" style="background:#E8F0FC;">
+              查看完整分房、${photos.length} 張實景照與周邊導航 →
+            </button>
           </div>
-          <button type="button" onclick="setInfoSubView('hotel')" class="w-full py-2 rounded-2xl font-semibold text-center text-[#19346B]" style="background:#E8F0FC;">
-            查看完整分房、${photos.length} 張實景照與周邊導航 →
-          </button>
         `;
       }
 
