@@ -1,4 +1,4 @@
-const CACHE_NAME = 'disney-2027-v7';
+const CACHE_NAME = 'disney-2027-v8';
 const CORE_ASSETS = [
   './2027-disney-adventure-cruise.html',
   './image/favicon-2027-disney-adventure.png',
@@ -31,12 +31,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept Firebase database/auth APIs or live FX API
+  // Never intercept Firebase database/auth APIs, live FX API, or live Weather API
   if (
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('firebaseio.com') ||
     url.hostname.includes('firebaseapp.com') ||
-    url.hostname.includes('open.er-api.com')
+    url.hostname.includes('open.er-api.com') ||
+    url.hostname.includes('open-meteo.com')
   ) {
     return;
   }
