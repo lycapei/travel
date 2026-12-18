@@ -537,7 +537,7 @@
               <div id="home-per-person" class="mt-0.5 text-xs muted-ink">人均 NT$ 0</div>
             </button>
 
-            <button onclick="switchTab('info')" class="text-left rounded-2xl p-3.5 transition-transform active:scale-[0.98]" style="background: #FBF5E6; border: 1px solid #EAD8AC;">
+            <button onclick="openInfoTab('checklist')" class="text-left rounded-2xl p-3.5 transition-transform active:scale-[0.98]" style="background: #FBF5E6; border: 1px solid #EAD8AC;">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold gold-accent">行前清單</span>
                 <span class="text-xs gold-accent">→</span>
@@ -699,101 +699,105 @@
         <section id="tab-info" class="tab-panel hidden space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-[#162442]">行前清單與登船資訊</h2>
-              <p class="text-xs muted-ink">同行者即時共享的船票、航班與待辦</p>
+              <h2 class="text-base font-bold text-[#162442]">行前資訊與清單</h2>
+              <p class="text-xs muted-ink">船票憑證、住宿指南與待辦清單</p>
             </div>
             <button id="admin-edit-info-btn" onclick="openSheet('editInfo')" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold soft-tint-box text-[#162442]">
               編輯資訊
             </button>
           </div>
 
-          <!-- Boarding Ticket -->
-          <div class="warm-card rounded-3xl overflow-hidden">
-            <div class="disney-navy-bar px-4 py-3 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="gold-text text-sm">✦</span>
-                <span class="text-xs font-semibold text-white">Disney Adventure 登船資訊</span>
-              </div>
-              <span id="info-res-no" class="text-xs font-mono gold-text">—</span>
-            </div>
-            <div class="p-4 grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <span class="muted-ink block">登船港口</span>
-                <span id="info-port" class="font-semibold mt-0.5 block">—</span>
-              </div>
-              <div>
-                <span class="muted-ink block">船艙房號</span>
-                <span id="info-staterooms" class="font-semibold font-mono mt-0.5 block">—</span>
-              </div>
-              <div>
-                <span class="muted-ink block">航程</span>
-                <span id="info-sail-dates" class="font-semibold mt-0.5 block">—</span>
-              </div>
-              <div>
-                <span class="muted-ink block">晚餐梯次</span>
-                <span id="info-dining" class="font-semibold mt-0.5 block">—</span>
-              </div>
-            </div>
+          <!-- 3-Tab Segmented Switcher (Matching Expenses Tab) -->
+          <div class="grid grid-cols-3 p-1 rounded-2xl warm-card text-xs">
+            <button id="info-seg-tickets" onclick="setInfoSubView('tickets')" class="py-1.5 rounded-xl font-semibold transition-colors">
+              票證總覽
+            </button>
+            <button id="info-seg-hotel" onclick="setInfoSubView('hotel')" class="py-1.5 rounded-xl font-medium transition-colors muted-ink">
+              住宿指南
+            </button>
+            <button id="info-seg-checklist" onclick="setInfoSubView('checklist')" class="py-1.5 rounded-xl font-medium transition-colors muted-ink">
+              行前清單
+            </button>
           </div>
 
-          <!-- Flight & Hotel Card -->
-          <div class="warm-card rounded-3xl p-4 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm">航班 & 市區住宿</span>
-              <span id="info-flight-badge" class="px-2.5 py-0.5 rounded-full font-mono font-semibold" style="background: #E8F0FC; color: #19346B;">—</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <div class="p-2.5 rounded-2xl soft-tint-box">
-                <div class="muted-ink">去程</div>
-                <div id="info-flight-out" class="font-mono font-bold mt-0.5">—</div>
+          <!-- SUB-VIEW 1: TICKETS OVERVIEW (Cruise + Flight + Compact Hotel Pass) -->
+          <div id="info-view-tickets" class="space-y-3.5">
+            <!-- Boarding Ticket -->
+            <div class="warm-card rounded-3xl overflow-hidden">
+              <div class="disney-navy-bar px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="gold-text text-sm">✦</span>
+                  <span class="text-xs font-semibold text-white">Disney Adventure 登船資訊</span>
+                </div>
+                <span id="info-res-no" class="text-xs font-mono gold-text">—</span>
               </div>
-              <div class="p-2.5 rounded-2xl soft-tint-box">
-                <div class="muted-ink">回程</div>
-                <div id="info-flight-ret" class="font-mono font-bold mt-0.5">—</div>
+              <div class="p-4 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span class="muted-ink block">登船港口</span>
+                  <span id="info-port" class="font-semibold mt-0.5 block">—</span>
+                </div>
+                <div>
+                  <span class="muted-ink block">船艙房號</span>
+                  <span id="info-staterooms" class="font-semibold font-mono mt-0.5 block">—</span>
+                </div>
+                <div>
+                  <span class="muted-ink block">航程</span>
+                  <span id="info-sail-dates" class="font-semibold mt-0.5 block">—</span>
+                </div>
+                <div>
+                  <span class="muted-ink block">晚餐梯次</span>
+                  <span id="info-dining" class="font-semibold mt-0.5 block">—</span>
+                </div>
               </div>
             </div>
-            <div class="pt-1 muted-ink">
-              訂位代號：<span id="info-flight-refs" class="font-mono font-semibold text-[#162442]">—</span>
+
+            <!-- Starlux Flight Card (Pure Flight Info, No Duplicate Hotel Line) -->
+            <div class="warm-card rounded-3xl p-4 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm">✈️ 星宇航空航班</span>
+                <span id="info-flight-badge" class="px-2.5 py-0.5 rounded-full font-mono font-semibold" style="background: #E8F0FC; color: #19346B;">—</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="p-2.5 rounded-2xl soft-tint-box">
+                  <div class="muted-ink">去程</div>
+                  <div id="info-flight-out" class="font-mono font-bold mt-0.5">—</div>
+                </div>
+                <div class="p-2.5 rounded-2xl soft-tint-box">
+                  <div class="muted-ink">回程</div>
+                  <div id="info-flight-ret" class="font-mono font-bold mt-0.5">—</div>
+                </div>
+              </div>
+              <div class="pt-1 muted-ink">
+                訂位代號：<span id="info-flight-refs" class="font-mono font-semibold text-[#162442]">—</span>
+              </div>
             </div>
-            <div class="pt-0.5 muted-ink flex items-center justify-between gap-2">
-              <div class="min-w-0 truncate">住宿：<span id="info-hotel" class="text-[#162442] font-semibold">—</span></div>
-              <button type="button" onclick="scrollToHotelCard()" class="shrink-0 font-semibold" style="color:#19346B;">詳情 ▾</button>
-            </div>
+
+            <!-- Compact Singapore Hotel Quick Ticket (Links to Full Hotel Guide Tab) -->
+            <div id="info-hotel-quick-card" class="hidden warm-card rounded-3xl p-4 space-y-2.5 text-xs"></div>
           </div>
 
-          <!-- Complete Singapore Hotel Section (Loaded from Authenticated Firestore settings/hotelInfo) -->
-          <div id="hotel-section-card" class="hidden warm-card rounded-3xl overflow-hidden"></div>
-
-          <!-- Shared Checklist -->
-          <div class="warm-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">✦ 行前共編清單</h3>
-              <div class="flex items-center gap-2">
-                <span id="info-check-badge" class="text-xs font-mono font-semibold gold-accent">0 / 0</span>
-                <button onclick="openSheet('checklist')" class="px-2.5 py-1 rounded-full text-xs font-semibold text-white" style="background: #17336B;">+ 新增</button>
-              </div>
-            </div>
-            <div id="checklist-items" class="space-y-2"></div>
+          <!-- SUB-VIEW 2: DEDICATED SINGAPORE HOTEL GUIDE -->
+          <div id="info-view-hotel" class="hidden space-y-3.5">
+            <div id="hotel-section-card" class="hidden warm-card rounded-3xl overflow-hidden"></div>
           </div>
 
-          <!-- Admin-Only Family Allowlist Management -->
-          <div id="admin-invites-card" class="hidden warm-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-sm font-bold text-[#162442]">✦ 同行權限管理（Gmail 白名單）</h3>
-                <p class="text-xs muted-ink">僅管理員可見 · 加入的 Gmail 登入後即可共同檢視與記帳</p>
+          <!-- SUB-VIEW 3: DEDICATED SHARED CHECKLIST -->
+          <div id="info-view-checklist" class="hidden space-y-3.5">
+            <div class="warm-card rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">✦ 行前共編清單</h3>
+                  <p class="text-xs muted-ink mt-0.5">點一下打勾，全家人即時同步</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="info-check-badge" class="text-xs font-mono font-semibold gold-accent">0 / 0</span>
+                  <button onclick="openSheet('checklist')" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: #17336B;">+ 新增</button>
+                </div>
               </div>
-            </div>
-            <div id="admin-invites-list" class="space-y-2"></div>
-            <div class="pt-1 border-t border-[#EFE6D6] space-y-2 text-xs">
-              <div class="grid grid-cols-2 gap-2">
-                <input id="in-inv-label" type="text" placeholder="稱呼（例：JJ）" class="px-3 py-2 rounded-xl soft-tint-box" />
-                <select id="in-inv-room" class="px-3 py-2 rounded-xl soft-tint-box"></select>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background:#EFE7D8;">
+                <div id="info-check-bar" class="h-full rounded-full transition-all" style="width:0%; background: linear-gradient(90deg, #17336B, #D9A73E);"></div>
               </div>
-              <div class="flex gap-2">
-                <input id="in-inv-email" type="email" placeholder="example@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl soft-tint-box font-mono" />
-                <button onclick="addInviteEmail()" class="shrink-0 px-3.5 py-2 rounded-xl font-semibold text-white" style="background: #17336B;">加入</button>
-              </div>
+              <div id="checklist-items" class="space-y-2 pt-1"></div>
             </div>
           </div>
         </section>
@@ -1822,6 +1826,7 @@
     let countdownMode = 'flight';
     let activeDay = 2;
     let expenseSubView = 'ledger';
+    let infoSubView = 'tickets';
     let activeExpFilter = '全部';
     let editingExpenseId = null;
     let settleByHousehold = true;
@@ -2162,10 +2167,10 @@
         }
         userBtn.classList.remove('hidden');
       }
-      document.getElementById('admin-invites-card')?.classList.add('hidden');
       document.getElementById('admin-edit-info-btn')?.classList.add('hidden');
       showGate('app-content');
       switchTab(activeTab);
+      setInfoSubView(infoSubView);
       renderAll();
       updateOfflineBanner();
       return true;
@@ -2434,10 +2439,10 @@
         ));
       }
 
-      document.getElementById('admin-invites-card').classList.toggle('hidden', !isAdminUser);
       document.getElementById('admin-edit-info-btn').classList.toggle('hidden', !isAdminUser);
       showGate('app-content');
       switchTab(activeTab);
+      setInfoSubView(infoSubView);
       renderAll();
       saveOfflineSnapshot();
       updateOfflineBanner();
@@ -3039,7 +3044,6 @@
       document.getElementById('info-flight-out').textContent = b.flightOutbound || '—';
       document.getElementById('info-flight-ret').textContent = b.flightReturn || '—';
       document.getElementById('info-flight-refs').textContent = b.flightBookingRefs || '—';
-      document.getElementById('info-hotel').textContent = b.hotelNote || '—';
 
       const roomSel = document.getElementById('in-inv-room');
       if (roomSel) {
@@ -3055,10 +3059,7 @@
       }
     }
 
-    function scrollToHotelCard() {
-      const el = document.getElementById('hotel-section-card');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    function scrollToHotelCard() { setInfoSubView('hotel'); }
 
     function setHotelTab(tab) {
       activeHotelTab = tab;
@@ -3122,9 +3123,11 @@
 
     function renderHotelSection() {
       const card = document.getElementById('hotel-section-card');
+      const quickCard = document.getElementById('info-hotel-quick-card');
       if (!card) return;
       if (!hotelInfo || !hotelInfo.hotel) {
         card.classList.add('hidden');
+        if (quickCard) quickCard.classList.add('hidden');
         return;
       }
       card.classList.remove('hidden');
@@ -3144,6 +3147,40 @@
       const totalSGD = Number(h.totalSGD || 0);
       const totalTWD = Math.round(totalSGD * sgdRate);
       const perPersonNight = Math.round(totalTWD / Math.max(1, (h.totalGuests || 10) * (h.totalNights || 3)));
+
+      if (quickCard) {
+        quickCard.classList.remove('hidden');
+        quickCard.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-[#162442]">🏨 ${esc(h.nameZh)}</div>
+              <div class="muted-ink mt-0.5">${esc(h.name)} · ${esc(h.totalNights)} 晚 · ${esc(h.totalRooms)} 間房</div>
+            </div>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-full font-semibold" style="background:#EBF5EE; color:#1E6B45;">現場付 SGD</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box">
+            <div class="min-w-0">
+              <div class="font-medium text-[#162442] truncate">📍 ${esc(h.address)}</div>
+              <div class="text-[11px] muted-ink mt-0.5">入住 ${esc(h.checkIn)} · 退房 ${esc(h.checkOut)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="copyPlainText('${esc(h.address)}', '已複製飯店地址（可貼給 Grab 司機） ✦')" class="px-2 py-1 rounded-lg font-semibold bg-[#FFFDF8] border border-[#E7DEC9] text-[#162442]">複製</button>
+              <a href="${esc(h.mapsUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg font-semibold text-white" style="background:#17336B;">地圖 ↗</a>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${bookings.map((b) => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F6F1E6]">
+                <span class="font-mono text-[#162442] truncate">${esc(b.dates.replace('2027/', ''))}（${esc(b.nights)}晚）</span>
+                <button type="button" onclick="copyPlainText('${esc(b.refNo)}', '已複製預訂編號 ${esc(b.refNo)} ✦')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 font-mono font-semibold text-[#19346B]"><span>${esc(b.refNo)}</span><span>⧉</span></button>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" onclick="setInfoSubView('hotel')" class="w-full py-2 rounded-2xl font-semibold text-center text-[#19346B]" style="background:#E8F0FC;">
+            查看完整分房、${photos.length} 張實景照與周邊導航 →
+          </button>
+        `;
+      }
 
       const tabs = [
         { id: 'overview', label: '總覽預訂' },
@@ -3426,7 +3463,7 @@
       card.innerHTML = `
         <!-- Hero Banner -->
         <div class="relative h-40 w-full bg-[#10234C]">
-          ${heroImg ? `<img src="${esc(heroImg)}" alt="${esc(h.name)}" referrerpolicy="no-referrer" class="w-full h-full object-cover block" />` : ''}
+          ${heroImg ? `<img src="${esc(heroImg)}" alt="${esc(h.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover block" />` : ''}
           <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(13,31,75,0.22) 0%, rgba(13,31,75,0.88) 100%);"></div>
           <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style="background:rgba(13,31,75,0.72); border:1px solid rgba(244,213,134,0.4);">🏨 新加坡市區住宿 · ${esc(h.totalNights)} 晚</span>
@@ -3472,7 +3509,12 @@
 
     function renderChecklist() {
       const done = checklist.filter((c) => c.done).length;
+      const pct = checklist.length ? Math.round((done / checklist.length) * 100) : 0;
       document.getElementById('info-check-badge').textContent = `${done} / ${checklist.length}`;
+      const barEl = document.getElementById('info-check-bar');
+      if (barEl) barEl.style.width = pct + '%';
+      const segCk = document.getElementById('info-seg-checklist');
+      if (segCk) segCk.textContent = checklist.length ? `行前清單 ${done}/${checklist.length}` : '行前清單';
       document.getElementById('checklist-items').innerHTML = checklist.length
         ? checklist.map((item) => {
             const canDel = isAdminUser || item.createdBy === currentUser?.uid;
@@ -3498,7 +3540,13 @@
 
     function renderInvites() {
       if (!isAdminUser) return;
-      document.getElementById('admin-invites-list').innerHTML = invites.length
+      const listEl = document.getElementById('admin-invites-list');
+      if (!listEl) return;
+      const roomSel = document.getElementById('in-inv-room');
+      if (roomSel && !roomSel.options.length) {
+        roomSel.innerHTML = getRooms().map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      }
+      listEl.innerHTML = invites.length
         ? invites.map((inv) => `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl soft-tint-box text-xs">
               <div class="min-w-0">
@@ -3894,6 +3942,32 @@
 
     function selectDay(d) { activeDay = d; renderItinerary(); }
     function setExpFilter(cat) { activeExpFilter = cat; renderExpenses(); }
+
+    function setInfoSubView(view) {
+      infoSubView = view;
+      ['tickets', 'hotel', 'checklist'].forEach((v) => {
+        const panel = document.getElementById('info-view-' + v);
+        if (panel) panel.classList.toggle('hidden', v !== view);
+        const btn = document.getElementById('info-seg-' + v);
+        if (!btn) return;
+        if (v === view) {
+          btn.style.background = '#17336B';
+          btn.style.color = '#FFFFFF';
+          btn.style.fontWeight = '600';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = '#5A6A88';
+          btn.style.fontWeight = '500';
+        }
+      });
+      const mainEl = document.getElementById('app-main');
+      if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openInfoTab(subView = 'tickets') {
+      setInfoSubView(subView);
+      switchTab('info');
+    }
 
     function setExpenseSubView(view) {
       expenseSubView = view;
@@ -4567,12 +4641,34 @@
             </div>
             <button onclick="openSheet('share')" class="w-full py-2.5 rounded-xl font-semibold soft-tint-box text-[#162442]">🔗 分享連結給同行家人</button>
             <button onclick="openSheet('fx')" class="w-full py-2.5 rounded-xl font-semibold soft-tint-box text-[#162442]">💱 開啟即時匯率小幫手</button>
-            ${(!isOfflineFallbackMode && isAdminUser) ? `<button onclick="openSheet('reimport')" class="w-full py-2.5 rounded-xl font-semibold soft-tint-box text-[#162442]">管理員：重新匯入初始 JSON</button>` : ''}
+            ${(!isOfflineFallbackMode && isAdminUser) ? `
+              <div class="pt-3 border-t border-[#EFE6D6] space-y-2.5">
+                <div>
+                  <div class="font-bold text-[#162442]">✦ 同行權限管理（Gmail 白名單）</div>
+                  <div class="text-[11px] muted-ink mt-0.5">僅管理員可見 · 加入的 Gmail 登入後即可共同檢視與記帳</div>
+                </div>
+                <div id="admin-invites-list" class="space-y-1.5"></div>
+                <div class="space-y-2 pt-1">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="in-inv-label" type="text" placeholder="稱呼（例：JJ）" class="px-3 py-2 rounded-xl soft-tint-box" />
+                    <select id="in-inv-room" class="px-3 py-2 rounded-xl soft-tint-box">
+                      ${rooms.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="in-inv-email" type="email" placeholder="example@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl soft-tint-box font-mono" />
+                    <button onclick="addInviteEmail()" class="shrink-0 px-3.5 py-2 rounded-xl font-semibold text-white" style="background: #17336B;">加入</button>
+                  </div>
+                </div>
+              </div>
+              <button onclick="openSheet('reimport')" class="w-full py-2.5 rounded-xl font-semibold soft-tint-box text-[#162442]">管理員：重新匯入初始 JSON</button>
+            ` : ''}
             <button onclick="handleSignOut()" class="w-full py-2.5 rounded-xl font-bold text-[#9C223B]" style="background:#FCEAED;">
               登出 / 切換 Google 帳號
             </button>
           </div>
         `;
+        if (!isOfflineFallbackMode && isAdminUser) renderInvites();
       }
       document.getElementById('sheet-backdrop').classList.remove('hidden');
     }
@@ -4750,6 +4846,8 @@
       switchTab,
       jumpToDay,
       selectDay,
+      setInfoSubView,
+      openInfoTab,
       setExpenseSubView,
       setExpFilter,
       setSettleMode,
