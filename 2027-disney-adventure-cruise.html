@@ -168,6 +168,38 @@
       border: 1px solid #EAE0CC;
     }
 
+    .date-picker-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.75rem;
+      background: #F6F0E4;
+      border: 1px solid #EAE0CC;
+      color: #162442;
+      cursor: pointer;
+    }
+
+    .date-picker-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      max-width: 100%;
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
     .hero-glass {
       background: rgba(255, 255, 255, 0.10);
       border: 1px solid rgba(255, 255, 255, 0.20);
@@ -669,7 +701,10 @@
           </div>
 
           <div id="exp-view-ledger" class="space-y-2.5">
-            <div id="exp-status-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div id="exp-status-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-w-0"></div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold soft-tint-box muted-ink">日期新→舊 ↓</span>
+            </div>
             <div id="exp-cat-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
             <div id="exp-ledger-list" class="space-y-2.5"></div>
           </div>
@@ -2490,6 +2525,101 @@
       return isPlannedExpense(e) ? 'planned' : 'paid';
     }
 
+    function getTodayIsoLocal() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Singapore',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const g = (t) => parts.find((p) => p.type === t)?.value || '';
+        return `${g('year')}-${g('month')}-${g('day')}`;
+      } catch {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+    }
+
+    function parseExpenseDateMs(dateStr) {
+      const s = String(dateStr || '').trim();
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      const md = s.match(/^(\d{1,2})\/(\d{1,2})/);
+      if (md) {
+        const m = Number(md[1]);
+        const d = Number(md[2]);
+        const y = m >= 7 ? 2026 : 2027;
+        return Date.UTC(y, m - 1, d);
+      }
+      return Date.UTC(2026, 0, 1);
+    }
+
+    function toDateInputIso(dateStr) {
+      const s = String(dateStr || '').trim();
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (iso) return `${iso[1]}-${String(iso[2]).padStart(2, '0')}-${String(iso[3]).padStart(2, '0')}`;
+      const md = s.match(/^(\d{1,2})\/(\d{1,2})/);
+      if (md) {
+        const m = Number(md[1]);
+        const d = Number(md[2]);
+        const y = m >= 7 ? 2026 : 2027;
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+      return getTodayIsoLocal();
+    }
+
+    function formatExpenseDateDisplay(dateStr) {
+      const s = String(dateStr || '').trim();
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (iso) return `${iso[1]}/${String(iso[2]).padStart(2, '0')}/${String(iso[3]).padStart(2, '0')}`;
+      const md = s.match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (md) {
+        const m = Number(md[1]);
+        const d = Number(md[2]);
+        const y = m >= 7 ? 2026 : 2027;
+        return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+      }
+      return s || '—';
+    }
+
+    function getExpenseCreatedMs(e) {
+      const c = e?.createdAt;
+      if (!c) return 0;
+      if (typeof c.toMillis === 'function') return c.toMillis();
+      if (typeof c.seconds === 'number') return c.seconds * 1000;
+      const ms = Date.parse(c);
+      return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function sortExpensesNewestFirst(list) {
+      return (list || []).slice().sort((a, b) => {
+        const diff = parseExpenseDateMs(b?.date) - parseExpenseDateMs(a?.date);
+        if (diff !== 0) return diff;
+        const cDiff = getExpenseCreatedMs(b) - getExpenseCreatedMs(a);
+        if (cDiff !== 0) return cDiff;
+        return String(b?.id || '').localeCompare(String(a?.id || ''));
+      });
+    }
+
+    function syncDatePickerDisplay(inputId, isoVal) {
+      const disp = document.getElementById(inputId + '-disp');
+      if (disp && isoVal) disp.textContent = formatExpenseDateDisplay(isoVal);
+    }
+
+    function renderDatePickerField(inputId, selectedIso) {
+      const safeIso = toDateInputIso(selectedIso);
+      return `
+        <div class="date-picker-wrap">
+          <span id="${esc(inputId)}-disp" class="font-mono font-bold text-xs text-[#162442]">${esc(formatExpenseDateDisplay(safeIso))}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#19346B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <input id="${esc(inputId)}" type="date" value="${esc(safeIso)}" onchange="syncDatePickerDisplay('${esc(inputId)}', this.value)" oninput="syncDatePickerDisplay('${esc(inputId)}', this.value)" class="date-picker-native" aria-label="選擇日期" />
+        </div>
+      `;
+    }
+
     function hasCustomSplit(e) {
       return e && e.splitAmounts && typeof e.splitAmounts === 'object' && Object.keys(e.splitAmounts).length > 0;
     }
@@ -3267,7 +3397,7 @@
       let catTotal = 0;
       let catPaid = 0;
       let catPlanned = 0;
-      expenses.forEach((e) => {
+      sortExpensesNewestFirst(expenses).forEach((e) => {
         if (normalizeExpenseCat(e) !== catId) return;
         const shares = getExpenseSharesTWD(e);
         if (!(member in shares)) return;
@@ -3295,7 +3425,7 @@
             <div class="text-base font-bold font-mono tabular-nums text-[#162442] shrink-0">${fmtTWD(catTotal)}</div>
           </div>
           ${matched.length
-            ? matched.slice().reverse().map(({ e, share }) => {
+            ? matched.map(({ e, share }) => {
                 const isPlan = isPlannedExpense(e);
                 const payerLabel = isPlan
                   ? (e.payer === '待現場刷' ? '尚未刷卡' : `預計：${esc(e.payer)}`)
@@ -3308,7 +3438,7 @@
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="${
                             isPlan ? 'background:#FAF0D7; color:#8C6318;' : 'background:#EBF5EE; color:#1E6B45;'
                           }">${isPlan ? '預計・現場付' : '✓ 已付款'}</span>
-                          <span class="text-[11px] muted-ink">${esc(e.date)}</span>
+                          <span class="text-[11px] font-mono font-semibold text-[#19346B]">${esc(formatExpenseDateDisplay(e.date))}</span>
                         </div>
                         <div class="text-xs font-bold text-[#162442] truncate mt-1">${esc(e.title)}</div>
                         <div class="text-[11px] muted-ink mt-0.5">${payerLabel} · ${formatSplitLabel(e)}</div>
@@ -3589,7 +3719,7 @@
         return `<button type="button" onclick="openIconPicker('${esc(r)}')" class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs font-semibold transition active:scale-95" style="background:${st.bg}; color:${st.fg};">${getMemberIconSvg(r, 'w-6 h-6')}<span>${esc(r)}</span></button>`;
       }).join('');
 
-      const recent = expenses.slice(-3).reverse();
+      const recent = sortExpensesNewestFirst(expenses).slice(0, 3);
       document.getElementById('home-recent-exp').innerHTML = recent.length
         ? recent.map((e) => {
             const isPlan = isPlannedExpense(e);
@@ -3786,7 +3916,7 @@
         return true;
       });
       document.getElementById('exp-ledger-list').innerHTML = filtered.length
-        ? filtered.slice().reverse().map((e) => {
+        ? sortExpensesNewestFirst(filtered).map((e) => {
             const isPlan = isPlannedExpense(e);
             const canEdit = !isOfflineFallbackMode && (isAdminUser || e.createdBy === currentUser?.uid);
             const canConvert = isPlan && !isOfflineFallbackMode;
@@ -3815,7 +3945,7 @@
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="${
                           isPlan ? 'background:#FAF0D7; color:#8C6318;' : 'background:#EBF5EE; color:#1E6B45;'
                         }">${isPlan ? '預計・現場付' : '✓ 已付款'}</span>
-                        <span class="text-xs muted-ink">${esc(e.date)}</span>
+                        <span class="text-xs font-mono font-semibold text-[#19346B]">${esc(formatExpenseDateDisplay(e.date))}</span>
                       </div>
                       <div class="mt-1 text-sm font-bold truncate">${esc(e.title)}</div>
                       <div class="mt-0.5 text-xs muted-ink">${payerText} · ${formatSplitLabel(e)}</div>
@@ -4661,8 +4791,8 @@
               </div>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
               <label class="block muted-ink mb-1">實際誰刷卡／付款？</label>
               <select id="mp-payer" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-semibold">
                 ${rooms.map((m) => `<option value="${esc(m)}" ${defPayer === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
@@ -4670,7 +4800,7 @@
             </div>
             <div>
               <label class="block muted-ink mb-1">付款日期</label>
-              <input id="mp-date" type="text" value="${esc(e.date)}" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
+              ${renderDatePickerField('mp-date', toDateInputIso(e.date))}
             </div>
           </div>
           <div class="grid ${e.currency === 'TWD' ? 'grid-cols-1' : 'grid-cols-2'} gap-2">
@@ -4731,7 +4861,7 @@
       const e = expenses.find((x) => x.id === id);
       if (!e) return;
       const payer = (document.getElementById('mp-payer')?.value || '').trim().slice(0, 40);
-      const date = (document.getElementById('mp-date')?.value || e.date || '1/24').trim().slice(0, 20);
+      const date = (document.getElementById('mp-date')?.value || toDateInputIso(e.date) || getTodayIsoLocal()).trim().slice(0, 20);
       const rawAmt = parseFloat(document.getElementById('mp-amt')?.value);
       const rawRate = e.currency === 'TWD' ? 1 : parseFloat(document.getElementById('mp-rate')?.value);
       const note = (document.getElementById('mp-note')?.value || '').trim().slice(0, 300);
@@ -4809,7 +4939,7 @@
       const currency = document.getElementById('in-exp-cur').value;
       const cat = document.getElementById('in-exp-cat').value;
       const payer = document.getElementById('in-exp-payer').value;
-      const date = document.getElementById('in-exp-date').value.trim() || '1/26';
+      const date = document.getElementById('in-exp-date').value.trim() || getTodayIsoLocal();
       const note = document.getElementById('in-exp-note').value.trim().slice(0, 300);
       const status = expModalStatus === 'planned' ? 'planned' : 'paid';
 
@@ -5584,8 +5714,7 @@
         const pre = (!existing && prefillExpenseFromFx) ? prefillExpenseFromFx : null;
         prefillExpenseFromFx = null;
         title.textContent = existing ? '✦ 編輯這筆花費' : '✦ 記一筆新花費';
-        const curDayObj = DAY_META.find((d) => d.day === activeDay);
-        const defDate = existing ? existing.date : (curDayObj ? curDayObj.date : '1/26');
+        const defDate = existing ? toDateInputIso(existing.date) : getTodayIsoLocal();
         const defCur = existing ? existing.currency : (pre?.currency || 'SGD');
         const defAmt = existing ? existing.amount : (pre?.amount ?? '');
         const defCat = existing ? normalizeExpenseCat(existing) : '美食';
@@ -5611,15 +5740,13 @@
               </div>
               <div id="exp-status-hint" class="text-[11px] muted-ink"></div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="col-span-2">
-                <label class="block muted-ink mb-1">消費項目</label>
-                <input id="in-exp-title" type="text" value="${esc(existing?.title || '')}" placeholder="例：老巴剎沙嗲 / Grab 車資" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
-              </div>
-              <div>
-                <label class="block muted-ink mb-1">日期</label>
-                <input id="in-exp-date" type="text" value="${esc(defDate)}" class="w-full px-3 py-2.5 rounded-xl soft-tint-box font-mono" />
-              </div>
+            <div>
+              <label class="block muted-ink mb-1">消費項目</label>
+              <input id="in-exp-title" type="text" value="${esc(existing?.title || '')}" placeholder="例：老巴剎沙嗲 / Grab 車資" class="w-full px-3 py-2.5 rounded-xl soft-tint-box" />
+            </div>
+            <div>
+              <label class="block muted-ink mb-1">消費日期</label>
+              ${renderDatePickerField('in-exp-date', defDate)}
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -6414,6 +6541,7 @@
       updateMarkPaidPreview,
       applyLiveRateToMarkPaid,
       confirmMarkPaid,
+      syncDatePickerDisplay,
       editExpenseItem,
       submitExpense,
       deleteExpenseItem,
